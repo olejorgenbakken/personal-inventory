@@ -2,9 +2,3 @@ title = "Personal Inventory Gitleaks policy"
 
 [extend]
 useDefault = true
-
-[allowlist]
-description = "No broad allowlists. Add only exact, reviewed test fixtures with a documented reason."
-paths = [
-  '''(^|/)package-lock\.json$''',
-]
