@@ -7,7 +7,7 @@ const sourceRoot = 'src'
 const sourceExtensions = new Set(['.ts', '.tsx'])
 const forbiddenPatterns = [
   {
-    pattern: /\\bEyebrow\\b|\\buppercase\\b/g,
+    pattern: /\bEyebrow\b|\buppercase\b/g,
     message: 'Eyebrow labels and uppercase eyebrow styling are not permitted in the interface.',
   },
   {
