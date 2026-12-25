@@ -10,12 +10,11 @@ Core value: most things happen in the background; the user sees a dashboard and 
 ## Dashboard RPC (live in Supabase)
 
 `dashboard_overview()` — SECURITY DEFINER, fixed search_path, EXECUTE only authenticated, requires auth email allowlist (a configured account allowlist), returns one row:
-accounts, subscriptions, games, streaming, competitions, exceptions (bigint counts), recent_activity (jsonb [{label, at}]).
-Counts aggregated server-side in Supabase (accounts status<>'deleted', active subscriptions, kept games, streaming subscriptions, entered competitions; exceptions = review queue confidence <0.6); recent_activity from sync_runs. Created and verified 2026-12-25: anon and non-allowlisted authenticated blocked. Frontend only renders.
+accounts, subscriptions, games, streaming, competitions, exceptions (bigint counts), recent_activity (jsonb [{label, at}]). Counts are aggregated server-side in Supabase; exceptions count unresolved rows in the Gmail review queue. The queue excludes messages classified as `other`, which are marked processed automatically. Recent activity comes from sync_runs. Created and verified 2026-12-25: anon and non-allowlisted authenticated blocked. Frontend only renders.
 
 ## Automation thresholds
 
-≥0.9 auto-apply · 0.6–0.9 auto-apply + activity log/undo · <0.6/conflict/irreversible → exceptions.
+≥0.9 auto-apply · 0.6–0.9 auto-apply + activity log/undo · <0.6/conflict/irreversible → exceptions. Gmail's `other` classification is a terminal irrelevant outcome, not a low-confidence exception; ambiguous and potentially consequential candidates remain reviewable.
 
 # Data processing: Supabase first
 
@@ -25,16 +24,16 @@ Core rule (Ole): most data processing happens in Supabase, not in the frontend. 
 | ------------------------------------------------------ | -------------------------------------------------------------- |
 | Aggregation/counts, classification, dedupe, enrichment | Postgres RPC/views, Edge Functions, pg_cron                    |
 | Filtering, search, sorting, pagination                 | RPC parameters (`p_status`, `p_search`, `p_limit`, `p_offset`) |
-| Validation/business rules, decision log, audit         | RPC (`decide_gmail_review`)                                    |
+| Validation/business rules, decision log, audit         | RPC (`decide_gmail_review`)                                   |
 | Dashboard counts + recent activity                     | `dashboard_overview()` RPC                                     |
 | Rendering, tab/dialog/form state, current page         | React                                                          |
 | Locale formatting of a single value                    | React (presentation only)                                      |
 
 ## Current contracts
 
-- `review_gmail_queue(p_status, p_search, p_limit, p_offset)` — server filters/searches/sorts (newest first) and paginates; frontend sends intent, renders rows.
+- `review_gmail_queue(p_status, p_search, p_limit, p_offset)` — server filters/searches/sorts (newest first) and paginates; frontend sends intent, renders rows. The underlying `app_private.gmail_review_queue` excludes terminal `other` classifications and retains unclassified or potentially relevant messages.
 - `decide_gmail_review(p_inbox_id, p_decision, p_approved_type, p_note)` — server validates and writes only the decision log.
-- `dashboard_overview()` — server aggregates counts and recent background activity.
+- `dashboard_overview()` — server aggregates counts and recent activity; exceptions count unresolved review-queue rows, not every low-confidence classification.
 
 ## Next server-side shaping (when RPCs are next touched)
 
@@ -83,7 +82,6 @@ Before enabling AI:
 - Add schema validation, rate limits, spend limits, and observability.
 - Build an eval set with normal, ambiguous, adversarial, malformed, and refusal examples.
 - Verify the complete browser → server → model → validated response flow.
-
 
 # Platform observability
 
