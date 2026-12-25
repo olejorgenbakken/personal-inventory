@@ -80,10 +80,7 @@ async function githubWorkflowRuns(
     }
     totalCount = typeof response.total_count === 'number' ? response.total_count : totalCount
     items.push(...response.workflow_runs)
-    if (
-      response.workflow_runs.length < 100 ||
-      items.length >= (totalCount ?? Number.POSITIVE_INFINITY)
-    ) {
+    if (response.workflow_runs.length < 100 || items.length >= (totalCount ?? Number.POSITIVE_INFINITY)) {
       break
     }
     if (page === 10) truncated = true
