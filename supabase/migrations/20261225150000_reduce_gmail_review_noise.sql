@@ -5,7 +5,7 @@ create or replace function app_private.sync_gmail_classification_status()
 returns trigger
 language plpgsql
 security definer
-set search_path to app_private, pg_temp
+set search_path = ''
 as $function$
 begin
   update app_private.external_event_inbox i
@@ -25,6 +25,7 @@ begin
    where i.id = new.inbox_id
      and i.provider = 'gmail'
      and i.event_type = 'gmail.message_imported'
+     and i.lifecycle_status = 'active'
      and not exists (
        select 1
          from app_private.gmail_review_decisions d
@@ -79,7 +80,9 @@ update app_private.external_event_inbox i
    );
 
 -- The review queue contains unresolved candidates, not messages already classified as irrelevant.
-create or replace view app_private.gmail_review_queue as
+create or replace view app_private.gmail_review_queue
+with (security_invoker = true)
+as
 select
   i.id as inbox_id,
   i.external_id as gmail_message_id,
