@@ -24,6 +24,10 @@ and ARIA wiring are handled by the primitive, not reimplemented.
 - **Functional components:** prefer existing primitives and variants. Add a new component or variant only when it captures a repeated pattern or meaningfully simplifies usage.
 - **Accessible by default:** visual restraint must preserve visible focus, clear labels, status feedback, keyboard operation and minimum touch targets.
 
+## Typography
+
+- Do not use eyebrow labels, overlines or uppercase micro-labels. Use a clear page title and sentence-case labels only where needed.
+
 ## Enforced conventions
 
 - Application source uses semantic Tailwind color utilities backed by CSS variables. Palette-specific utilities and arbitrary color values are rejected by `npm run check:ui`.
