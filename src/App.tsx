@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { AlertCircle, Check, Clock3, Inbox, Loader2, LogOut, Mail, RefreshCw, Search, ShieldCheck, X } from 'lucide-react'
+import { AlertCircle, Check, Clock3, Inbox, LayoutDashboard, Loader2, LogOut, Mail, RefreshCw, Search, ShieldCheck, X } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
-import type { ApprovedType, ReviewItem, ReviewStatus } from './types'
+import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from './types'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -50,6 +50,9 @@ export default function App() {
   const [selected, setSelected] = useState<ReviewItem | null>(null)
   const [kind, setKind] = useState<ApprovedType>('travel')
   const [note, setNote] = useState('')
+  const [view, setView] = useState<'dashboard' | 'exceptions'>('dashboard')
+  const [overview, setOverview] = useState<DashboardOverview | null>(null)
+  const [overviewMessage, setOverviewMessage] = useState('')
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return }
@@ -75,6 +78,13 @@ export default function App() {
   }, [filter, search, session])
 
   useEffect(() => { void loadQueue() }, [loadQueue])
+  useEffect(() => {
+    if (!supabase || !session) return
+    void supabase.rpc('dashboard_overview').then(({ data, error: rpcError }) => {
+      if (rpcError) { setOverview(null); setOverviewMessage('Oversikts-API-et er ikke aktivert ennå. Bakgrunnsdata vises når dashboard_overview er på plass.') }
+      else { setOverview((Array.isArray(data) ? data[0] : data) as DashboardOverview); setOverviewMessage('') }
+    })
+  }, [session])
 
   async function signIn(event: FormEvent) {
     event.preventDefault()
@@ -122,8 +132,8 @@ export default function App() {
           <Brand />
           <div className="flex flex-col gap-2">
             <Eyebrow>Privat arbeidsområde</Eyebrow>
-            <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Gå gjennom innboksen.</h1>
-            <CardDescription>Logg inn med Google, GitHub eller en engangslenke. Denne arbeidsflaten viser kun e-postmetadata.</CardDescription>
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Alt ditt, samlet.</h1>
+            <CardDescription>Logg inn med Google, GitHub eller en engangslenke. Inventaret oppdateres i bakgrunnen. Du varsles bare om unntak.</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -159,10 +169,12 @@ export default function App() {
       <aside className="flex flex-col border-b bg-card p-4 md:border-b-0 md:border-r md:px-4 md:py-6">
         <Brand />
         <span className="mb-3 mt-10 hidden px-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground md:block">Arbeidsområde</span>
-        <nav aria-label="Hovedmeny" className="hidden md:block">
-          <span aria-current="page" className="flex min-h-11 items-center gap-2.5 rounded-md bg-accent-soft px-3 text-sm font-medium text-accent-text">
-            <Inbox aria-hidden="true" className="size-4" /> Gmail-gjennomgang
-          </span>
+        <nav aria-label="Hovedmeny" className="mt-4 flex gap-2 md:mt-0 md:flex-col">
+          {([['dashboard','Oversikt',LayoutDashboard],['exceptions','Unntak',Inbox]] as const).map(([v,label,Icon]) => (
+            <button key={v} type="button" aria-current={view===v?'page':undefined} onClick={() => setView(v)} className={cn('flex min-h-11 items-center gap-2.5 rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring', view===v ? 'bg-accent-soft text-accent-text' : 'text-muted-foreground hover:bg-card')}>
+              <Icon aria-hidden="true" className="size-4" /> {label}
+            </button>
+          ))}
         </nav>
         <div className="mt-auto hidden md:block">
           <Separator className="mb-4" />
@@ -174,17 +186,37 @@ export default function App() {
       <main className="mx-auto w-full max-w-[1400px] px-5 py-8 md:px-[clamp(20px,5vw,72px)] md:py-10">
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
-            <Eyebrow>Personlig inventar / E-post</Eyebrow>
-            <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Gmail-gjennomgang</h1>
+            <Eyebrow>{view==='dashboard' ? 'Personlig inventar' : 'Personlig inventar / Unntak'}</Eyebrow>
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight">{view==='dashboard' ? 'Oversikt' : 'Unntak som trenger deg'}</h1>
           </div>
           <Button variant="outline" size="icon" aria-label="Oppdater køen" title="Oppdater køen" onClick={() => void loadQueue()} disabled={loading}>
             <RefreshCw aria-hidden="true" className={cn('size-4', loading && 'animate-spin')} />
           </Button>
         </header>
 
-        <section className="my-6 flex flex-wrap items-center justify-between gap-4">
+        {view === 'dashboard' ? (
+          <section aria-label="Oversikt" className="mt-6 flex flex-col gap-6">
+            <p className="max-w-xl text-sm text-muted-foreground">Det aller meste skjer i bakgrunnen — synk, klassifisering og oppdateringer. Her ser du status; bare lav sikkerhet og unntak krever deg.</p>
+            {overviewMessage && <Alert role="status"><AlertCircle aria-hidden="true" className="size-5" /><div><AlertTitle>Bakgrunnsdata ikke koblet til ennå</AlertTitle><AlertDescription>{overviewMessage}</AlertDescription></div></Alert>}
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              {([['Kontoer',overview?.accounts],['Abonnementer',overview?.subscriptions],['Spill',overview?.games],['Strømming',overview?.streaming],['Konkurranser',overview?.competitions],['Unntak',overview?.exceptions]] as const).map(([label,value]) => (
+                <Card key={label} className="px-4 py-4 shadow-none"><span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{label}</span><strong className="font-mono text-3xl font-semibold">{value ?? '—'}</strong></Card>
+              ))}
+            </div>
+            <div className="grid gap-3 lg:grid-cols-2">
+              <Card className="px-4 py-4 shadow-none"><h2 className="text-sm font-semibold">Siste bakgrunnsaktivitet</h2>
+                {overview?.recent_activity?.length ? <ul className="mt-3 flex flex-col gap-2 text-sm text-muted-foreground">{overview.recent_activity.map((a,i)=><li key={i} className="flex justify-between gap-3"><span>{a.label}</span>{a.at && <time className="font-mono text-xs">{new Date(a.at).toLocaleDateString('nb-NO')}</time>}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">Ingen aktivitet rapportert ennå.</p>}
+              </Card>
+              <Card className="px-4 py-4 shadow-none"><h2 className="text-sm font-semibold">Trenger oppmerksomhet</h2>
+                <p className="mt-2 text-sm text-muted-foreground">{overview?.exceptions ? `${overview.exceptions} unntak venter på en beslutning.` : 'Ingenting krever deg akkurat nå.'}</p>
+                <Button className="mt-3" variant="outline" onClick={() => setView('exceptions')}>Se unntak</Button>
+              </Card>
+            </div>
+          </section>
+        ) : (<>
+<section className="my-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex max-w-xl flex-col gap-2">
-            <p className="text-sm text-muted-foreground">Vurder forslag basert på avsender, emne, dato og etiketter. Ingenting opprettes i inventaret før du godkjenner det.</p>
+            <p className="text-sm text-muted-foreground">Bare lav sikkerhet og unntak havner her. Alt annet håndteres automatisk i bakgrunnen.</p>
             <span className="flex items-center gap-1.5 text-xs font-medium text-success"><ShieldCheck aria-hidden="true" className="size-3.5" /> Kun metadata · Ingen e-postinnhold eller vedlegg</span>
           </div>
           <Card className="min-w-24 px-4 py-3 shadow-none">
@@ -251,6 +283,7 @@ export default function App() {
           </section>
         )}
 
+        </>)}
         <footer className="mt-10 flex flex-wrap justify-between gap-3 text-xs text-muted-foreground">
           <span><span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-success align-middle" />Gmail-synkronisering styres separat</span>
           <span className="font-mono">Metadata review · v0.1</span>
@@ -281,18 +314,7 @@ export default function App() {
               <Label htmlFor="note">Notat (valgfritt)</Label>
               <Textarea id="note" rows={3} value={note} onChange={e => setNote(e.target.value)} placeholder="Begrunn vurderingen …" />
             </div>
-            <div className="flex items-center gap-3" aria-hidden="true"><Separator className="flex-1" /><span className="text-xs text-muted-foreground">eller</span><Separator className="flex-1" /></div>
-          <div className="flex flex-col gap-2">
-            <Button type="button" variant="outline" className="w-full" onClick={() => void signInWithProvider('google')}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.8V6.5H1.4a12 12 0 0 0 0 11l4-3.1Z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l2.8-2.8A11.9 11.9 0 0 0 12 0 12 12 0 0 0 1.4 6.5l4 3.1C6.3 6.8 8.9 4.7 12 4.7Z"/></svg>
-              Fortsett med Google
-            </Button>
-            <Button type="button" variant="outline" className="w-full" onClick={() => void signInWithProvider('github')}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-4"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.9.2 3.2.8.8 1.2 1.9 1.2 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
-              Fortsett med GitHub
-            </Button>
-          </div>
-          {error && <p className="text-sm text-destructive-text" role="alert">{error}</p>}
+            {error && <p className="text-sm text-destructive-text" role="alert">{error}</p>}
             <DialogFooter className="sm:justify-stretch [&>*]:flex-1">
               <Button variant="destructive" onClick={() => void decide('rejected')}><X aria-hidden="true" className="size-4" /> Avvis</Button>
               <Button variant="secondary" onClick={() => void decide('deferred')}><Clock3 aria-hidden="true" className="size-4" /> Senere</Button>
