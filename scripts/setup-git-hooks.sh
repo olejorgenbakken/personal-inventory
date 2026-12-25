@@ -6,5 +6,6 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   exit 1
 fi
 
+chmod +x .githooks/pre-commit
 git config core.hooksPath .githooks
 echo "Git hooks enabled. Staged commits will be scanned by Gitleaks."
