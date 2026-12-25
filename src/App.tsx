@@ -332,7 +332,9 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-5 sm:py-8 md:px-[clamp(20px,5vw,72px)] md:py-10">
+      <main
+        className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-5 sm:py-8 md:px-[clamp(20px,5vw,72px)] md:py-10"
+      >
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
@@ -378,9 +380,7 @@ export default function App() {
                 ] as const
               ).map(([label, value]) => (
                 <Card key={label} className="px-4 py-4 shadow-none">
-                  <span className="block text-sm text-muted-foreground">
-                    {label}
-                  </span>
+                  <span className="block text-sm text-muted-foreground">{label}</span>
                   <strong className="font-mono text-3xl font-semibold">{value ?? '—'}</strong>
                 </Card>
               ))}
@@ -645,9 +645,7 @@ export default function App() {
 function Detail({ label, value, note }: { label: string; value: string; note?: string | null }) {
   return (
     <div className="border-b py-3">
-      <span className="block text-sm text-muted-foreground">
-        {label}
-      </span>
+      <span className="block text-sm text-muted-foreground">{label}</span>
       <b className="mt-1.5 block break-words text-sm font-medium">{value}</b>
       {note && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{note}</p>}
     </div>
