@@ -41,6 +41,19 @@ react-quality skills. Visual foundations: `docs/DESIGN-SYSTEM.md`.
   logo instead of its name where a logo is available.
 - Critique the finished screen, then delete more before shipping.
 
+## Typography
+
+- Hierarchy from spacing and proximity first, then size/weight/color;
+  do not pull every lever at once. More space above a heading than below
+  it, less space within a group than between groups.
+- Type scale tokens only (`text-xs/sm/base/lg/2xl/title` in
+  `src/styles.css`); body 15px/1.5, tracking -0.011em, title 28px/1.15
+  at -0.02em. Arbitrary font sizes are rejected by `npm run check:ui`.
+- Reading measure 45–65ch for prose; headings `text-wrap: balance`,
+  paragraphs `text-wrap: pretty` (set in base CSS, do not override).
+- Left-aligned text only; never justified. No `leading-none`.
+- Numbers that align or change use `tabular-nums`, not monospace.
+
 ## Design system
 
 - shadcn/ui components owned in `src/components/ui/` on Base UI primitives,

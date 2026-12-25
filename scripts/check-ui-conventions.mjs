@@ -24,6 +24,14 @@ const forbiddenPatterns = [
     message: 'Avoid decorative gradients; use the established surface and color tokens.',
   },
   {
+    pattern: /\btext-\[\d+(?:\.\d+)?(?:px|rem|em)\]/g,
+    message: 'Use the type scale tokens (text-xs/sm/base/lg/2xl/title), not arbitrary font sizes.',
+  },
+  {
+    pattern: /\btext-justify\b|\btracking-(?:wide|wider|widest)\b|\bleading-none\b/g,
+    message: 'Left-align text, keep tracking tight or normal, and never use leading-none (descenders clip).',
+  },
+  {
     pattern: /\bstyle\s*=/g,
     message: 'Avoid inline styles; use shared components and design tokens.',
   },

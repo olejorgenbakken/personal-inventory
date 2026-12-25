@@ -62,6 +62,19 @@
   }
 }
 @theme inline {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.35;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.2;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.02em;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 2px);
@@ -102,6 +115,25 @@
     @apply bg-background text-foreground font-sans antialiased;
     margin: 0;
     min-width: 320px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  [data-slot='alert-description'],
+  [data-slot='dialog-description'],
+  [data-slot='card-description'] {
+    max-width: 65ch;
+  }
+  time {
+    font-variant-numeric: tabular-nums;
   }
   :focus-visible {
     outline: 2px solid var(--ring);

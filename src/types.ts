@@ -10,6 +10,8 @@ export interface ReviewItem {
   rationale: string | null
   decision: ReviewStatus | null
   approved_type: ApprovedType | null
+  total_count?: number | null
+  has_more?: boolean | null
 }
 
 export interface DashboardActivity {
