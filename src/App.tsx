@@ -327,7 +327,7 @@ export default function App() {
     )
 
   return (
-    <div className="grid min-h-screen min-w-0 md:grid-cols-[245px_1fr]">
+    <div className="app-shell">
       <aside className="flex min-w-0 flex-col border-b bg-card p-4 md:border-b-0 md:border-r md:px-4 md:py-6">
         <Brand />
         <nav aria-label="Hovedmeny" className="mt-4 flex gap-2 md:mt-0 md:flex-col">
@@ -363,7 +363,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full min-w-0 max-w-[960px] px-4 py-6 sm:px-5 sm:py-8 md:px-6 md:py-10">
+      <main className="content-column">
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <h1 className="text-title font-semibold">{view === 'dashboard' ? 'Oversikt' : 'Unntak'}</h1>
@@ -466,7 +466,7 @@ export default function App() {
                         aria-hidden="true"
                         className="flex min-h-11 items-center gap-3.5 border-b px-3 py-4"
                       >
-                        <span className="size-[18px] shrink-0 rounded bg-muted" />
+                        <span className="size-4.5 shrink-0 rounded bg-muted" />
                         <span className="flex min-w-0 flex-1 flex-col gap-2">
                           <span className="h-3.5 w-40 max-w-full rounded bg-muted" />
                           <span className="h-3.5 w-64 max-w-full rounded bg-muted" />
@@ -491,7 +491,7 @@ export default function App() {
                       }}
                       className="flex min-h-11 w-full items-center gap-3.5 border-b px-3 py-4 text-left transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <Mail aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground" />
+                      <Mail aria-hidden="true" className="size-4.5 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
                         <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                           <b className="truncate text-sm font-medium">{item.sender || 'Ukjent avsender'}</b>

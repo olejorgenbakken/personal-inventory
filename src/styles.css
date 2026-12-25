@@ -107,6 +107,16 @@
   --color-ring: var(--ring);
   --color-overlay: var(--overlay);
 }
+@utility app-shell {
+  @apply grid min-h-screen min-w-0;
+  @media (min-width: 48rem) {
+    grid-template-columns: 15.3125rem 1fr;
+  }
+}
+@utility content-column {
+  @apply mx-auto w-full min-w-0 px-4 py-6 sm:px-5 sm:py-8 md:px-6 md:py-10;
+  max-width: 60rem;
+}
 @layer base {
   * {
     @apply border-border;
