@@ -29,6 +29,7 @@
   --border: #eaeaea;
   --input: #d4d4d4;
   --ring: #0070f3;
+  --overlay: #000000;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -57,6 +58,7 @@
     --border: #262626;
     --input: #333333;
     --ring: #3291ff;
+    --overlay: #000000;
   }
 }
 @theme inline {
@@ -90,6 +92,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
 }
 @layer base {
   * {
