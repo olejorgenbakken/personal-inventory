@@ -80,7 +80,10 @@ async function githubWorkflowRuns(
     }
     totalCount = typeof response.total_count === 'number' ? response.total_count : totalCount
     items.push(...response.workflow_runs)
-    if (response.workflow_runs.length < 100 || items.length >= (totalCount ?? Number.POSITIVE_INFINITY)) {
+    if (
+      response.workflow_runs.length < 100 ||
+      items.length >= (totalCount ?? Number.POSITIVE_INFINITY)
+    ) {
       break
     }
     if (page === 10) truncated = true
@@ -218,14 +221,19 @@ Deno.serve(async (request) => {
   let sourceId: string | null = null
   try {
     const sourceRows = await sql`
-      insert into app_private.observability_sources (provider, external_account_id, display_name, status, capabilities)
+      insert into app_private.observability_sources (
+        provider, external_account_id, display_name, status, capabilities
+      )
       values ('github', ${repo}, ${repo}, 'active', '["repository","commits","pull_requests","issues","actions"]'::jsonb)
-      on conflict (provider, external_account_id) do update set display_name = excluded.display_name, status = 'active', updated_at = now()
+      on conflict (provider, external_account_id) do update
+        set display_name = excluded.display_name, status = 'active', updated_at = now()
       returning id
     `
     sourceId = String(sourceRows[0].id)
     const runRows = await sql`
-      insert into app_private.observability_collection_runs (source_id, collector, status, window_start, window_end)
+      insert into app_private.observability_collection_runs (
+        source_id, collector, status, window_start, window_end
+      )
       values (${sourceId}, 'github', 'running', ${since.toISOString()}, ${until.toISOString()})
       returning id
     `
@@ -234,9 +242,16 @@ Deno.serve(async (request) => {
     for (const metric of result.metrics) {
       await sql`
         insert into app_private.observability_metric_samples
-          (source_id, collection_run_id, metric_key, observed_at, period_start, period_end, value_numeric, dimensions)
+          (
+            source_id, collection_run_id, metric_key, observed_at,
+            period_start, period_end, value_numeric, dimensions
+          )
         values
-          (${sourceId}, ${runId}, ${metric.key}, ${metric.observedAt}, ${since.toISOString()}, ${until.toISOString()}, ${metric.value}, ${JSON.stringify(metric.dimensions ?? {})}::jsonb)
+          (
+            ${sourceId}, ${runId}, ${metric.key}, ${metric.observedAt},
+            ${since.toISOString()}, ${until.toISOString()}, ${metric.value},
+            ${JSON.stringify(metric.dimensions ?? {})}::jsonb
+          )
         on conflict (source_id, metric_key, observed_at, dimensions) do update
           set collection_run_id = excluded.collection_run_id, period_start = excluded.period_start,
               period_end = excluded.period_end, value_numeric = excluded.value_numeric
@@ -247,14 +262,25 @@ Deno.serve(async (request) => {
     await sql`
       update app_private.observability_collection_runs
       set status = ${status}, finished_at = now(), metrics_written = ${result.metrics.length},
-          records_seen = ${result.recordsSeen}, error_code = case when ${result.warnings.length > 0} then 'partial_provider_data' else null end,
+          records_seen = ${result.recordsSeen},
+          error_code = case when ${result.warnings.length > 0} then 'partial_provider_data' else null end,
           error_summary = ${result.warnings.length ? result.warnings.join(', ').slice(0, 500) : null}
       where id = ${runId}
     `
     if (status === 'succeeded') {
-      await sql`update app_private.observability_sources set last_success_at = now(), last_attempt_at = now(), last_error_code = null, last_error_at = null where id = ${sourceId}`
+      await sql`
+        update app_private.observability_sources
+        set last_success_at = now(), last_attempt_at = now(),
+            last_error_code = null, last_error_at = null
+        where id = ${sourceId}
+      `
     } else {
-      await sql`update app_private.observability_sources set last_attempt_at = now(), last_error_code = 'partial_provider_data', last_error_at = now() where id = ${sourceId}`
+      await sql`
+        update app_private.observability_sources
+        set last_attempt_at = now(), last_error_code = 'partial_provider_data',
+            last_error_at = now()
+        where id = ${sourceId}
+      `
     }
     return json({
       status,
@@ -267,13 +293,17 @@ Deno.serve(async (request) => {
     if (runId) {
       await sql`
         update app_private.observability_collection_runs
-        set status = 'failed', finished_at = now(), error_code = ${code.slice(0, 100)}, error_summary = 'Collection failed; inspect function logs using request id.'
+        set status = 'failed', finished_at = now(),
+            error_code = ${code.slice(0, 100)},
+            error_summary = 'Collection failed; inspect function logs using request id.'
         where id = ${runId}
       `.catch(() => undefined)
     }
     if (sourceId) {
       await sql`
-        update app_private.observability_sources set status = 'degraded', last_attempt_at = now(), last_error_code = ${code.slice(0, 100)}, last_error_at = now()
+        update app_private.observability_sources
+        set status = 'degraded', last_attempt_at = now(),
+            last_error_code = ${code.slice(0, 100)}, last_error_at = now()
         where id = ${sourceId}
       `.catch(() => undefined)
     }
