@@ -29,3 +29,8 @@ These instructions apply to every change in this repository.
 - Read the relevant skill under `.agents/skills/` before substantial UX, accessibility, AI, or verification work.
 - For any non-trivial feature, state the user problem, success criteria, states, risks, and verification plan before implementation.
 - Prefer small, reviewable changes on the current feature branch. Do not merge, deploy to production, or alter production data unless explicitly requested.
+
+## Core value: ambient computing
+- Dashboard-first, background-first. The home screen is an overview, not a manual approval queue.
+- The vast majority happens automatically: sync, classification and updates in the background with confidence thresholds (see `.agents/skills/ambient-computing/SKILL.md`).
+- Manual review is only for low-confidence, conflicting, irreversible or consequential exceptions. No interruption by default.
