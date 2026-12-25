@@ -332,9 +332,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main
-        className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-5 sm:py-8 md:px-[clamp(20px,5vw,72px)] md:py-10"
-      >
+      <main className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-5 sm:py-8 md:px-[clamp(20px,5vw,72px)] md:py-10">
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
@@ -520,9 +518,7 @@ export default function App() {
                     >
                       <Mail aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
-                        <span
-                          className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3"
-                        >
+                        <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                           <b className="truncate text-sm font-medium">{item.sender || 'Ukjent avsender'}</b>
                           <time className="self-start font-mono text-xs text-muted-foreground sm:shrink-0">
                             {item.received_at ? new Date(item.received_at).toLocaleDateString('nb-NO') : ''}
