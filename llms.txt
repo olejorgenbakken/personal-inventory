@@ -10,6 +10,8 @@
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — backend contracts, Supabase-first processing and AI platform direction.
 - [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) — visual tokens and component conventions.
 - [docs/ENGINEERING-STANDARDS.md](docs/ENGINEERING-STANDARDS.md) — quality gates, mobile-first UX, accessibility and AI engineering practices.
+- [docs/FRONTEND-STANDARDS.md](docs/FRONTEND-STANDARDS.md) — React, TypeScript, semantic HTML, responsive UX, WCAG, security, performance and frontend testing.
+- [docs/DATABASE-STANDARDS.md](docs/DATABASE-STANDARDS.md) — PostgreSQL/Supabase schema design, SQL, migrations, RLS, query performance, testing and operations.
 - [docs/REPO-SETTINGS.md](docs/REPO-SETTINGS.md) — GitHub settings checklist.
 
 ## Agent procedures

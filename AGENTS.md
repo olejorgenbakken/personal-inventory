@@ -22,6 +22,12 @@ This file is the authoritative operating contract for humans and coding agents. 
 - A secret scanner finding must be investigated, not broadly allowlisted. Add narrow documented false-positive rules only when the value is demonstrably non-secret.
 - If a credential was exposed, revoke/rotate it. Deleting it from the current file is not remediation.
 
+- Database CI currently runs isolated pgTAP RLS contract tests against a local PostgreSQL 17/Supabase stack. The local test config deliberately disables migration replay because the repository migration history is incomplete (2 tracked files versus 49 applied remotely). This suite does not certify the live application schema. Never enable migration replay or claim full schema coverage until the complete migration baseline is restored and a clean reset passes.
+## Domain-specific engineering standards
+- Frontend work MUST follow `docs/FRONTEND-STANDARDS.md` in addition to this file and `docs/ENGINEERING-STANDARDS.md`. This includes semantic links/actions, responsive layout, WCAG 2.2 AA, TypeScript trust boundaries, security and performance.
+- Database, SQL, Supabase, RPC, Edge Function or data-contract work MUST follow `docs/DATABASE-STANDARDS.md`. Read the installed Supabase skill and current Supabase changelog/docs before implementation; verify CLI commands with the installed CLI help.
+- A documented standard is not automatically CI-enforced. Report which rules are checked automatically and which still require review or a database test harness. Never claim enforcement or verification that does not exist.
+
 ## Engineering and code quality
 - TypeScript strictness is a design constraint. Avoid `any`, unsafe casts, non-null assertions and ignored errors; justify unavoidable cases inline.
 - Prefer small, cohesive modules and explicit domain types. Keep components focused; extract reusable behavior only when it reduces complexity.
@@ -60,6 +66,9 @@ This file is the authoritative operating contract for humans and coding agents. 
 ## Mobile-first UX and accessibility
 - Design from 320 CSS px upward; enhance for tablet and desktop rather than shrinking desktop layouts.
 - No horizontal page overflow at 320, 360, 390, 768 and 1280 px. Test real content lengths, not only placeholders.
+- Keep authenticated primary content columns at or below 960 CSS px on wide screens; use fluid mobile gutters and verify 320, 360, 390, 430, 768 and 1280 CSS px with realistic long and unbroken content.
+- Navigation must use real `<a href>` elements with meaningful, non-empty destinations. Use `<button>` only for in-place actions; never simulate links with buttons or `role="link"` on non-anchor elements. Reject empty, `#`-only and `javascript:` hrefs.
+- Enforce 44×44 CSS px minimum targets for all visible buttons, links and form controls. Test dashboard, exception list, filters, pagination and dialogs at supported mobile widths; verify browser back/forward navigation.
 - Primary controls should have at least 44×44 CSS px hit areas. Keep critical actions reachable and avoid hover-only interactions.
 - Support keyboard navigation, visible focus, logical focus order, accessible names, labels, headings and landmarks.
 - Target WCAG 2.2 AA: contrast, text resizing, reflow, focus visibility, target size, form errors and status announcements.
@@ -133,7 +142,9 @@ Node version is pinned in `.nvmrc`. CI must use `npm ci`, never `npm install`.
 - `tests/`: Playwright and accessibility tests
 - `docs/ARCHITECTURE.md`: backend and data contracts
 - `docs/DESIGN-SYSTEM.md`: visual system and component conventions
-- `docs/ENGINEERING-STANDARDS.md`: quality, mobile, accessibility and AI practices
+- `docs/ENGINEERING-STANDARDS.md`: cross-cutting quality gates, review checklist and engineering index
+- `docs/FRONTEND-STANDARDS.md`: detailed React, TypeScript, HTML semantics, mobile, accessibility, CSS, security and performance rules
+- `docs/DATABASE-STANDARDS.md`: PostgreSQL/Supabase schema, SQL, migrations, RLS, performance, testing and operations rules
 - `docs/REPO-SETTINGS.md`: GitHub settings requiring UI permissions
 - `docs/AI-AGENTS.md`: Claude Code, Copilot and Codex setup
 - `supabase/`: SQL migrations and Edge Functions

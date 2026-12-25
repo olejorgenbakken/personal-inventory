@@ -87,9 +87,17 @@ export default function App() {
   const [selected, setSelected] = useState<ReviewItem | null>(null)
   const [kind, setKind] = useState<ApprovedType>('travel')
   const [note, setNote] = useState('')
-  const [view, setView] = useState<'dashboard' | 'exceptions'>('dashboard')
+  const [view, setView] = useState<'dashboard' | 'exceptions'>(() =>
+    window.location.hash === '#exceptions' ? 'exceptions' : 'dashboard',
+  )
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
   const [overviewMessage, setOverviewMessage] = useState('')
+
+  useEffect(() => {
+    const syncView = () => setView(window.location.hash === '#exceptions' ? 'exceptions' : 'dashboard')
+    window.addEventListener('hashchange', syncView)
+    return () => window.removeEventListener('hashchange', syncView)
+  }, [])
 
   useEffect(() => {
     if (!supabase) {
@@ -307,18 +315,17 @@ export default function App() {
               ['exceptions', 'Unntak', Inbox],
             ] as const
           ).map(([v, label, Icon]) => (
-            <button
+            <a
               key={v}
-              type="button"
+              href={`#${v}`}
               aria-current={view === v ? 'page' : undefined}
-              onClick={() => setView(v)}
               className={cn(
                 'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:justify-start md:gap-2.5 md:px-3',
                 view === v ? 'bg-accent-soft text-accent-text' : 'text-muted-foreground hover:bg-card',
               )}
             >
               <Icon aria-hidden="true" className="size-4" /> {label}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="mt-auto hidden md:block">
@@ -332,7 +339,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-5 sm:py-8 md:px-[clamp(20px,5vw,72px)] md:py-10">
+      <main className="mx-auto w-full min-w-0 max-w-[960px] px-4 py-6 sm:px-5 sm:py-8 md:px-6 md:py-10">
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
@@ -408,9 +415,12 @@ export default function App() {
                     ? `${overview.exceptions} unntak venter på en beslutning.`
                     : 'Ingenting krever deg akkurat nå.'}
                 </p>
-                <Button className="mt-3" variant="outline" onClick={() => setView('exceptions')}>
+                <a
+                  href="#exceptions"
+                  className="mt-3 inline-flex min-h-11 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   Se unntak
-                </Button>
+                </a>
               </Card>
             </div>
           </section>
