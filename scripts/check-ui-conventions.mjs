@@ -1,0 +1,57 @@
+import { readdir, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+const sourceRoot = 'src'
+const sourceExtensions = new Set(['.ts', '.tsx'])
+const forbiddenPatterns = [
+  {
+    pattern:
+      /\\b(?:bg|text|border|ring|outline|fill|stroke|decoration|divide)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\\d{2,3})?(?:\\/\\d{1,3})?\\b/g,
+    message: 'Use semantic design-token color utilities instead of palette-specific colors.',
+  },
+  {
+    pattern: /\\b(?:bg|text|border|ring|outline)-\\[(?:#|rgb\\(|rgba\\(|hsl\\(|hsla\\()/g,
+    message: 'Define custom colors as design tokens instead of arbitrary color values.',
+  },
+  {
+    pattern: /\\bbg-gradient-to-/g,
+    message: 'Avoid decorative gradients; use the established surface and color tokens.',
+  },
+  {
+    pattern: /\\bstyle\\s*=/g,
+    message: 'Avoid inline styles; use shared components and design tokens.',
+  },
+]
+
+async function collectFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true })
+  const nested = await Promise.all(
+    entries.map(async (entry) => {
+      const path = join(directory, entry.name)
+      if (entry.isDirectory()) return collectFiles(path)
+      return sourceExtensions.has(path.slice(path.lastIndexOf('.'))) ? [path] : []
+    }),
+  )
+  return nested.flat()
+}
+
+const files = await collectFiles(sourceRoot)
+const violations = []
+
+for (const file of files) {
+  const content = await readFile(file, 'utf8')
+  for (const { pattern, message } of forbiddenPatterns) {
+    for (const match of content.matchAll(pattern)) {
+      const line = content.slice(0, match.index).split('\\n').length
+      violations.push(`${file}:${line}: ${message}`)
+    }
+  }
+}
+
+if (violations.length > 0) {
+  console.error('UI convention checks failed:')
+  for (const violation of violations) console.error(`- ${violation}`)
+  process.exitCode = 1
+} else {
+  console.log(`UI convention checks passed (${files.length} source files).`)
+}
