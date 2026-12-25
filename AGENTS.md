@@ -60,6 +60,9 @@ This file is the authoritative operating contract for humans and coding agents. 
 ## Mobile-first UX and accessibility
 - Design from 320 CSS px upward; enhance for tablet and desktop rather than shrinking desktop layouts.
 - No horizontal page overflow at 320, 360, 390, 768 and 1280 px. Test real content lengths, not only placeholders.
+- Keep authenticated primary content columns at or below 960 CSS px on wide screens; use fluid mobile gutters and verify 320, 360, 390, 430, 768 and 1280 CSS px with realistic long and unbroken content.
+- Navigation must use real `<a href>` elements with meaningful, non-empty destinations. Use `<button>` only for in-place actions; never simulate links with buttons or `role="link"` on non-anchor elements. Reject empty, `#`-only and `javascript:` hrefs.
+- Enforce 44×44 CSS px minimum targets for all visible buttons, links and form controls. Test dashboard, exception list, filters, pagination and dialogs at supported mobile widths; verify browser back/forward navigation.
 - Primary controls should have at least 44×44 CSS px hit areas. Keep critical actions reachable and avoid hover-only interactions.
 - Support keyboard navigation, visible focus, logical focus order, accessible names, labels, headings and landmarks.
 - Target WCAG 2.2 AA: contrast, text resizing, reflow, focus visibility, target size, form errors and status announcements.
