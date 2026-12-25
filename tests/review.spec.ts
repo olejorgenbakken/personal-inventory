@@ -31,9 +31,7 @@ test('login screen reflows without horizontal overflow on narrow phones', async 
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }))
-    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(
-      dimensions.viewport,
-    )
+    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
     await expectNoAxeViolations(page)
   }
 })
