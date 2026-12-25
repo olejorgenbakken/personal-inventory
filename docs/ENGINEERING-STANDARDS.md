@@ -29,6 +29,13 @@ These standards are enforced where practical by CI and otherwise form the review
 - Review each UI change in context at mobile and desktop sizes. Check visual hierarchy, density, scanability and whether any element can be removed without reducing usability.
 - Minimalism is not an excuse to remove labels, focus indicators, accessible names, feedback, confirmation or sufficient hit areas.
  
+## Deterministic UI guardrails
+- `npm run check` includes `npm run check:ui`; CI must fail on palette-specific Tailwind colors, arbitrary color literals in utility classes, gradient utilities and JSX inline style attributes in `src/`.
+- Use semantic color tokens and Tailwind utilities mapped in `src/styles.css`. Add or change a token centrally rather than introducing one-off colors.
+- Playwright must check horizontal overflow at 320, 360, 390, 768 and 1280 CSS px, run axe against key states, and verify visible interactive targets are at least 44×44 CSS px.
+- Keep automated rules narrow and deterministic. Do not turn subjective visual preferences into brittle static checks; use the review checklist for hierarchy, density, card usage and redundancy.
+- Exceptions require a documented reason and a narrowly scoped allowlist; never disable a whole check to accommodate one component.
+
 ## Mobile-first interaction
 - Start at 320 CSS px. Validate 320, 360, 390, 768 and 1280 px viewports.
 - Use content-first breakpoints, fluid containers and responsive grids. No fixed desktop canvas on mobile.
