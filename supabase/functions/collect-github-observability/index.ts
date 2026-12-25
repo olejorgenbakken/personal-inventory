@@ -221,7 +221,7 @@ Deno.serve(async (request) => {
       update app_private.observability_collection_runs
       set status = ${status}, finished_at = now(), metrics_written = ${result.metrics.length},
           records_seen = ${result.metrics.length}, error_code = case when ${result.warnings.length > 0} then 'partial_provider_data' else null end,
-          error_summary = ${result.warnings.length ? result.warnings.join(", ").slice(0, 500) : null}
+          error_summary = ${result.warnings.length ? result.warnings.join(', ').slice(0, 500) : null}
       where id = ${runId}
     `;
     await sql`update app_private.observability_sources set last_success_at = now(), last_attempt_at = now(), last_error_code = null, last_error_at = null where id = ${sourceId}`;
