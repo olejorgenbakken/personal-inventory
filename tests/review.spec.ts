@@ -73,8 +73,8 @@ test('SSO buttons start Supabase OAuth for google and github', async ({ page }) 
 test('queue flow: filter, open item, approve', async ({ page }) => {
   const item = {
     inbox_id: '00000000-0000-4000-8000-000000000001',
-    sender: 'fly@example.no',
-    subject: 'Bookingbekreftelse',
+    sender: 'notifications-from-an-extremely-long-unbroken-domain-name-that-tests-overflow@example.invalid',
+    subject: 'Bookingbekreftelse med et svært langt emne som skal håndteres uten å gjøre innholdet bredere enn skjermen',
     received_at: '2026-12-20T10:00:00Z',
     classification: 'travel',
     confidence: 0.9,
@@ -154,7 +154,7 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
 test('all authenticated screens reflow and remain accessible on mobile', async ({ page }) => {
   const item = {
     inbox_id: '00000000-0000-4000-8000-000000000001',
-    sender: 'fly@example.no',
+    sender: 'notifications-from-an-extremely-long-unbroken-domain-name-that-tests-overflow@example.invalid',
     subject: 'Bookingbekreftelse med et langt emne som skal brytes riktig på små skjermer',
     received_at: '2026-12-20T10:00:00Z',
     classification: 'travel',
@@ -274,6 +274,12 @@ test('navigation uses real links with valid destinations and stays within strict
   }
 
   await navigation.getByRole('link', { name: 'Unntak' }).click()
+  await expect(page).toHaveURL(/#exceptions$/)
+  await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(/#dashboard$/)
+  await expect(page.getByRole('heading', { name: 'Oversikt' })).toBeVisible()
+  await page.goForward()
   await expect(page).toHaveURL(/#exceptions$/)
   await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
 
