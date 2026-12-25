@@ -137,10 +137,7 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }))
-    expect(
-      dimensions.content,
-      `exceptions horizontal overflow at ${width}px`,
-    ).toBeLessThanOrEqual(dimensions.viewport)
+    expect(dimensions.content, `exceptions horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
     await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
     await expect(page.locator('[class~="uppercase"]')).toHaveCount(0)
