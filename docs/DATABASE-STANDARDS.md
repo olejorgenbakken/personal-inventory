@@ -126,6 +126,14 @@ This document is the database implementation and review contract. PostgreSQL is 
 - Do not create broad `GRANT ALL`, public execute grants or permissive RLS policies for convenience.
 - Do not use `service_role` to make tests pass when the application uses `anon` or `authenticated`; tests must exercise the real privilege boundary.
 
+## Current repository test coverage and limitation
+
+- `.github/workflows/database-checks.yml` starts an isolated local Supabase stack using the pinned Supabase CLI v3.0.0 and PostgreSQL 17, then runs `supabase test db`.
+- `supabase/tests/database/rls_security_contract_test.sql` tests an isolated owner-scoped table: RLS activation, explicit per-command policies, owner-only reads, insert ownership checks, update `USING` and `WITH CHECK`, prevention of ownership transfer, explicit grants and anonymous denial.
+- This is a reusable security-contract fixture, not a live application-schema audit. `supabase/config.toml` deliberately sets `db.migrations.enabled = false` because the repository currently contains 2 migration files while the linked project records 49 applied migrations. Replaying the current repository migrations would not reconstruct the linked database and could give false confidence.
+- Do not enable migration replay or claim that every application table is tested until the missing migration history is reconciled into a reviewed, complete baseline and a clean `supabase db reset` succeeds. Then add schema-specific pgTAP tests for the real tables, views and functions.
+- CI never connects to the production database and never applies migrations or changes production data.
+
 ## 10. Testing and verification
 
 - Add pgTAP tests under `supabase/tests/` for database behavior and run them with the current CLI's documented database-test command (`supabase test db` in current Supabase docs; verify `supabase test --help` for the installed CLI).
