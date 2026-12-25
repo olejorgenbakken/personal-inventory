@@ -2,7 +2,9 @@ import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 async function expectNoAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  const results = await new AxeBuilder({ page: page as never })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
   expect(results.violations).toEqual([])
 }
 
@@ -29,7 +31,9 @@ test('login screen reflows without horizontal overflow on narrow phones', async 
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }))
-    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(
+      dimensions.viewport,
+    )
     await expectNoAxeViolations(page)
   }
 })
