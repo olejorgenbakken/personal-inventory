@@ -13,7 +13,7 @@
 Install Gitleaks using its official installation instructions, then run:
 
 ```sh
-./scripts/setup-git-hooks.sh
+sh scripts/setup-git-hooks.sh
 ```
 
 The hook is local to each clone. CI remains the shared enforcement point.
