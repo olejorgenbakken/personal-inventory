@@ -642,7 +642,7 @@ export default function App() {
 function Detail({ label, value, note }: { label: string; value: string; note?: string | null }) {
   return (
     <div className="border-b py-3">
-      <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+      <span className="block text-sm text-muted-foreground">
         {label}
       </span>
       <b className="mt-1.5 block break-words text-sm font-medium">{value}</b>
