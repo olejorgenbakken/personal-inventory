@@ -1,6 +1,6 @@
 # Engineering standards
 
-These standards are enforced where practical by CI and otherwise form the review contract. See [AGENTS.md](../AGENTS.md) for the authoritative policy.
+These standards are enforced where practical by CI and otherwise form the review contract. See [AGENTS.md](../AGENTS.md) for the authoritative policy. Detailed domain rules live in [Frontend standards](FRONTEND-STANDARDS.md) and [Database standards](DATABASE-STANDARDS.md).
 
 ## Quality gates
 - Every pull request must pass lint, formatting, TypeScript, production build, end-to-end and accessibility checks.
@@ -72,6 +72,14 @@ These standards are enforced where practical by CI and otherwise form the review
 - Evaluate with versioned fixtures, adversarial examples and regression criteria before enabling user-facing behavior.
 - Use idempotency and audit trails for writes. Never execute model-generated SQL, shell or code.
 - Log operational metadata, not private raw content. Document retention and provider data handling.
+
+
+## Database enforcement status
+
+- Database rules are mandatory review requirements in `docs/DATABASE-STANDARDS.md`.
+- Current CI runs frontend lint/format/type/build, production dependency audit, secret scanning, Playwright and axe-backed accessibility checks.
+- A Supabase local database test harness and pgTAP CI job are not yet configured in this repository. Do not describe database rules as CI-enforced until that harness is added and passing. Any database schema or RLS change must still be tested against the intended local/branch database before merge.
+- Before Supabase work, check the current changelog and documentation. The Supabase CLI and advisor commands evolve; inspect the installed CLI help instead of assuming command names.
 
 ## Review checklist
 - [ ] Scope and acceptance criteria are clear.
