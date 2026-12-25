@@ -45,6 +45,11 @@ This file is the authoritative operating contract for humans and coding agents. 
 - Before adding UI, ask whether existing content, a simpler control or a direct interaction already solves the problem. Prefer deleting unnecessary UI over adding another layer.
 - Minimalism must not reduce accessibility, discoverability, feedback, touch target size or clarity of destructive actions.
  
+## Typography rule: no eyebrows
+- Eyebrow labels are prohibited everywhere in the product UI. Do not add an `Eyebrow` component, eyebrow-style overlines, or uppercase/tracked micro-labels.
+- Use the page title and concise body copy for orientation. Use ordinary sentence-case labels only when they add necessary meaning.
+- `npm run check:ui` deterministically rejects the `Eyebrow` identifier and uppercase styling in application source.
+
 ## Deterministic frontend enforcement
 - Treat automated checks as the source of truth for rules that can be expressed objectively; keep subjective visual judgment in review.
 - `npm run check` must run the UI convention guard. It rejects palette-specific Tailwind colors, arbitrary color values, decorative gradient utilities and inline style attributes in application source. Use semantic tokens from `src/styles.css`.
