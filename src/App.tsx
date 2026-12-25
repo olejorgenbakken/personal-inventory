@@ -1,12 +1,39 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { AlertCircle, Check, Clock3, Inbox, LogOut, Mail, RefreshCw, Search, ShieldCheck, X } from 'lucide-react'
+import { AlertCircle, Check, Clock3, Inbox, Loader2, LogOut, Mail, RefreshCw, Search, ShieldCheck, X } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { ApprovedType, ReviewItem, ReviewStatus } from './types'
-import { Brand, Button, EmptyState, IconButton, Spinner } from './design/components'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Separator } from '@/components/ui/separator'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 
 type Filter = 'pending' | 'approved' | 'rejected' | 'deferred' | 'all'
 const labels: Record<ApprovedType, string> = { travel: 'Reise', ticket: 'Billett', subscription: 'Abonnement' }
+const filterLabels: Record<Filter, string> = { pending: 'Til vurdering', approved: 'Godkjent', rejected: 'Avvist', deferred: 'Senere', all: 'Alle' }
+
+function Brand() {
+  return (
+    <div className="flex items-center gap-2.5 px-1 text-[15px] font-semibold tracking-tight">
+      <span aria-hidden="true" className="grid size-7 place-items-center rounded-md bg-primary text-sm font-bold text-primary-foreground">P</span>
+      <span>personal<span className="font-normal text-muted-foreground">inventory</span></span>
+    </div>
+  )
+}
+function Eyebrow({ children }: { children: string }) {
+  return <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{children}</span>
+}
+function Spinner() {
+  return <span role="status" aria-label="Laster"><Loader2 aria-hidden="true" className="size-6 animate-spin text-muted-foreground" /></span>
+}
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -69,21 +96,189 @@ export default function App() {
     setSelected(null); setNote(''); await loadQueue()
   }
 
-  if (!isSupabaseConfigured) return <main className="center"><section className="auth-card"><Brand /><h1>Konfigurer Supabase</h1><p>Legg Supabase URL og publishable key i .env.local. Ikke bruk secret- eller service-role-nøkkel i frontend.</p></section></main>
-  if (checking) return <main className="center"><Spinner/></main>
-  if (!session) return <main className="center"><section className="auth-card"><Brand /><span className="eyebrow">PRIVAT ARBEIDSOMRÅDE</span><h1>Gå gjennom innboksen.</h1><p>Logg inn med en engangslenke. Denne arbeidsflaten viser kun e-postmetadata.</p>{sent ? <div className="notice" role="status"><Mail size={17}/> Innloggingslenke sendt. Sjekk e-posten din.</div> : <form onSubmit={signIn}><label htmlFor="email">E-postadresse</label><input id="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="deg@eksempel.no" autoComplete="email"/><Button className="full">Send innloggingslenke</Button></form>}{error && <p className="error" role="alert">{error}</p>}<div className="auth-foot"><ShieldCheck size={15}/> Autentisering via Supabase</div></section></main>
-
-  return <div className="layout">
-    <aside className="sidebar"><Brand/><span className="side-label">ARBEIDSOMRÅDE</span><div className="nav active"><Inbox size={17}/> Gmail-gjennomgang</div><div className="side-bottom"><span className="account">{session.user.email}</span><Button variant="quiet" onClick={() => void supabase?.auth.signOut()}><LogOut size={15}/> Logg ut</Button></div></aside>
-    <main className="content">
-      <header><div><span className="eyebrow">PERSONLIG INVENTAR / E-POST</span><h1>Gmail-gjennomgang</h1></div><IconButton label="Oppdater køen" onClick={() => void loadQueue()} disabled={loading}><RefreshCw size={17} aria-hidden="true"/></IconButton></header>
-      <section className="intro"><div><p>Vurder forslag basert på avsender, emne, dato og etiketter. Ingenting opprettes i inventaret før du godkjenner det.</p><span className="privacy"><ShieldCheck size={15}/> Kun metadata · Ingen e-postinnhold eller vedlegg</span></div><div className="stat"><span>VISTE TREFF</span><strong>{items.length}</strong></div></section>
-      <section className="toolbar"><div className="tabs">{(['pending','approved','rejected','deferred','all'] as Filter[]).map(f => <button key={f} className={filter === f ? 'tab selected' : 'tab'} aria-pressed={filter === f} onClick={() => setFilter(f)}>{({pending:'Til vurdering',approved:'Godkjent',rejected:'Avvist',deferred:'Senere',all:'Alle'})[f]}</button>)}</div><div className="search"><Search size={15} aria-hidden="true"/><label className="sr-only" htmlFor="search">Søk avsender eller emne</label><input id="search" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Søk avsender eller emne"/></div></section>
-      {!apiReady ? <section className="api-state" role="alert"><AlertCircle size={22}/><div><h2>Kan ikke hente gjennomgangskøen</h2><p>{apiMessage || 'Kobler til gjennomgangskøen …'}</p><small>Kontroller at RPC-ene er tilgjengelige for den innloggede, autoriserte kontoen. Frontend forsøker aldri direkte tilgang til private tabeller.</small></div></section> : <section className="queue">{loading ? <div className="empty"><Spinner/>Laster køen …</div> : items.length === 0 ? <EmptyState icon={<Inbox size={28} aria-hidden="true"/>} title="Ingen treff">Det er ingen elementer i dette filteret.</EmptyState> : items.map(item => <button type="button" className="mail-row" key={item.inbox_id} onClick={() => {setSelected(item);setKind(item.approved_type ?? 'travel')}}><Mail size={18}/><div className="mail-info"><div><b>{item.sender || 'Ukjent avsender'}</b><time>{item.received_at ? new Date(item.received_at).toLocaleDateString('nb-NO') : ''}</time></div><p>{item.subject || '(Uten emne)'}</p><small>{item.classification || 'Uklassifisert'} {item.confidence == null ? '' : '· ' + Math.round(item.confidence * 100) + ' % sikkerhet'}</small></div></button>)}</section>}
-      <footer><span>● Gmail-synkronisering styres separat</span><span>Metadata review · v0.1</span></footer>
+  if (!isSupabaseConfigured) return (
+    <main className="grid min-h-screen place-items-center p-5">
+      <Card className="w-full max-w-md">
+        <CardHeader className="gap-6"><Brand /><div className="flex flex-col gap-2"><CardTitle className="text-2xl">Konfigurer Supabase</CardTitle>
+        <CardDescription>Legg Supabase URL og publishable key i .env.local. Ikke bruk secret- eller service-role-nøkkel i frontend.</CardDescription></div></CardHeader>
+      </Card>
     </main>
-    {selected && <div className="backdrop" onMouseDown={e => {if(e.target === e.currentTarget)setSelected(null)}}><section className="panel" role="dialog" aria-modal="true" aria-label="Vurder e-post"><header><div><span className="eyebrow">MANUELL VURDERING</span><h2>Vurder e-post</h2></div><IconButton label="Lukk" onClick={() => setSelected(null)}><X size={18} aria-hidden="true"/></IconButton></header><Detail label="Avsender" value={selected.sender || 'Ukjent'}/><Detail label="Emne" value={selected.subject || '(Uten emne)'}/><Detail label="Mottatt" value={selected.received_at ? new Date(selected.received_at).toLocaleString('nb-NO') : 'Ukjent'}/><Detail label="Klassifisering" value={(selected.classification || 'Uklassifisert') + (selected.confidence == null ? '' : ' · ' + Math.round(selected.confidence * 100) + ' %')} note={selected.rationale}/><label htmlFor="kind">Type ved godkjenning</label><select id="kind" value={kind} onChange={e => setKind(e.target.value as ApprovedType)}>{Object.entries(labels).map(([key,value]) => <option key={key} value={key}>{value}</option>)}</select><label htmlFor="note">Notat (valgfritt)</label><textarea id="note" rows={3} value={note} onChange={e => setNote(e.target.value)} placeholder="Begrunn vurderingen …"/>{error && <p className="error" role="alert">{error}</p>}<div className="actions"><Button variant="danger" onClick={() => void decide('rejected')}><X size={15}/> Avvis</Button><Button variant="secondary" onClick={() => void decide('deferred')}><Clock3 size={15}/> Senere</Button><Button variant="primary" onClick={() => void decide('approved')}><Check size={15}/> Godkjenn</Button></div></section></div>}
-  </div>
+  )
+  if (checking) return <main className="grid min-h-screen place-items-center"><Spinner /></main>
+  if (!session) return (
+    <main className="grid min-h-screen place-items-center p-5">
+      <Card className="w-full max-w-md">
+        <CardHeader className="gap-8">
+          <Brand />
+          <div className="flex flex-col gap-2">
+            <Eyebrow>Privat arbeidsområde</Eyebrow>
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Gå gjennom innboksen.</h1>
+            <CardDescription>Logg inn med en engangslenke. Denne arbeidsflaten viser kun e-postmetadata.</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {sent ? (
+            <Alert variant="success" role="status"><Mail aria-hidden="true" className="size-4" /><AlertTitle>Innloggingslenke sendt. Sjekk e-posten din.</AlertTitle></Alert>
+          ) : (
+            <form onSubmit={signIn} className="flex flex-col gap-3">
+              <Label htmlFor="email">E-postadresse</Label>
+              <Input id="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="deg@eksempel.no" autoComplete="email" />
+              <Button type="submit" className="w-full">Send innloggingslenke</Button>
+            </form>
+          )}
+          {error && <p className="text-sm text-destructive-text" role="alert">{error}</p>}
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck aria-hidden="true" className="size-3.5" /> Autentisering via Supabase</p>
+        </CardContent>
+      </Card>
+    </main>
+  )
+
+  return (
+    <div className="grid min-h-screen md:grid-cols-[245px_1fr]">
+      <aside className="flex flex-col border-b bg-card p-4 md:border-b-0 md:border-r md:px-4 md:py-6">
+        <Brand />
+        <span className="mb-3 mt-10 hidden px-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground md:block">Arbeidsområde</span>
+        <nav aria-label="Hovedmeny" className="hidden md:block">
+          <span aria-current="page" className="flex min-h-11 items-center gap-2.5 rounded-md bg-accent-soft px-3 text-sm font-medium text-accent-text">
+            <Inbox aria-hidden="true" className="size-4" /> Gmail-gjennomgang
+          </span>
+        </nav>
+        <div className="mt-auto hidden md:block">
+          <Separator className="mb-4" />
+          <span className="mb-2 block break-all px-1 font-mono text-xs text-muted-foreground">{session.user.email}</span>
+          <Button variant="ghost" size="sm" onClick={() => void supabase?.auth.signOut()}><LogOut aria-hidden="true" className="size-4" /> Logg ut</Button>
+        </div>
+      </aside>
+
+      <main className="mx-auto w-full max-w-[1400px] px-5 py-8 md:px-[clamp(20px,5vw,72px)] md:py-10">
+        <header className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Eyebrow>Personlig inventar / E-post</Eyebrow>
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Gmail-gjennomgang</h1>
+          </div>
+          <Button variant="outline" size="icon" aria-label="Oppdater køen" title="Oppdater køen" onClick={() => void loadQueue()} disabled={loading}>
+            <RefreshCw aria-hidden="true" className={cn('size-4', loading && 'animate-spin')} />
+          </Button>
+        </header>
+
+        <section className="my-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex max-w-xl flex-col gap-2">
+            <p className="text-sm text-muted-foreground">Vurder forslag basert på avsender, emne, dato og etiketter. Ingenting opprettes i inventaret før du godkjenner det.</p>
+            <span className="flex items-center gap-1.5 text-xs font-medium text-success"><ShieldCheck aria-hidden="true" className="size-3.5" /> Kun metadata · Ingen e-postinnhold eller vedlegg</span>
+          </div>
+          <Card className="min-w-24 px-4 py-3 shadow-none">
+            <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Viste treff</span>
+            <strong className="font-mono text-2xl font-semibold">{items.length}</strong>
+          </Card>
+        </section>
+
+        <section className="flex flex-col-reverse gap-3 border-b pb-3 lg:flex-row lg:items-center lg:justify-between">
+          <Tabs value={filter} onValueChange={value => setFilter(value as Filter)}>
+            <TabsList aria-label="Filtrer køen">
+              {(Object.keys(filterLabels) as Filter[]).map(f => (
+                <TabsTrigger key={f} value={f}>{filterLabels[f]}</TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <div className="relative w-full lg:w-64">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Label className="sr-only" htmlFor="search">Søk avsender eller emne</Label>
+            <Input id="search" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Søk avsender eller emne" className="pl-9" />
+          </div>
+        </section>
+
+        {!apiReady ? (
+          <Alert className="mt-6" role="alert">
+            <AlertCircle aria-hidden="true" className="size-5 text-destructive-text" />
+            <div className="flex flex-col gap-1.5">
+              <AlertTitle>Kan ikke hente gjennomgangskøen</AlertTitle>
+              <AlertDescription>{apiMessage || 'Kobler til gjennomgangskøen …'}</AlertDescription>
+              <AlertDescription>Kontroller at RPC-ene er tilgjengelige for den innloggede, autoriserte kontoen. Frontend forsøker aldri direkte tilgang til private tabeller.</AlertDescription>
+            </div>
+          </Alert>
+        ) : (
+          <section aria-label="Gjennomgangskø" className="mt-2">
+            {loading ? (
+              <div className="flex min-h-56 flex-col items-center justify-center gap-3 text-sm text-muted-foreground"><Spinner />Laster køen …</div>
+            ) : items.length === 0 ? (
+              <div className="flex min-h-56 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+                <Inbox aria-hidden="true" className="size-7" />
+                <b className="text-foreground">Ingen treff</b>
+                <span>Det er ingen elementer i dette filteret.</span>
+              </div>
+            ) : items.map(item => (
+              <button
+                type="button"
+                key={item.inbox_id}
+                onClick={() => { setSelected(item); setKind(item.approved_type ?? 'travel') }}
+                className="flex min-h-11 w-full items-center gap-3.5 border-b px-3 py-4 text-left transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Mail aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-3">
+                    <b className="truncate text-sm font-medium">{item.sender || 'Ukjent avsender'}</b>
+                    <time className="shrink-0 font-mono text-xs text-muted-foreground">{item.received_at ? new Date(item.received_at).toLocaleDateString('nb-NO') : ''}</time>
+                  </span>
+                  <span className="mt-0.5 block truncate text-sm text-muted-foreground">{item.subject || '(Uten emne)'}</span>
+                  <span className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">{item.classification || 'Uklassifisert'}</Badge>
+                    {item.confidence != null && <span className="font-mono text-xs text-muted-foreground">{Math.round(item.confidence * 100)} % sikkerhet</span>}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </section>
+        )}
+
+        <footer className="mt-10 flex flex-wrap justify-between gap-3 text-xs text-muted-foreground">
+          <span><span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-success align-middle" />Gmail-synkronisering styres separat</span>
+          <span className="font-mono">Metadata review · v0.1</span>
+        </footer>
+      </main>
+
+      <Dialog open={selected != null} onOpenChange={open => { if (!open) setSelected(null) }}>
+        {selected && (
+          <DialogContent aria-describedby={undefined}>
+            <DialogHeader>
+              <Eyebrow>Manuell vurdering</Eyebrow>
+              <DialogTitle>Vurder e-post</DialogTitle>
+              <DialogDescription className="sr-only">Vurder e-postmetadata og godkjenn, avvis eller utsett.</DialogDescription>
+            </DialogHeader>
+            <div>
+              <Detail label="Avsender" value={selected.sender || 'Ukjent'} />
+              <Detail label="Emne" value={selected.subject || '(Uten emne)'} />
+              <Detail label="Mottatt" value={selected.received_at ? new Date(selected.received_at).toLocaleString('nb-NO') : 'Ukjent'} />
+              <Detail label="Klassifisering" value={(selected.classification || 'Uklassifisert') + (selected.confidence == null ? '' : ' · ' + Math.round(selected.confidence * 100) + ' %')} note={selected.rationale} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="kind">Type ved godkjenning</Label>
+              <NativeSelect id="kind" value={kind} onChange={e => setKind(e.target.value as ApprovedType)}>
+                {Object.entries(labels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}
+              </NativeSelect>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="note">Notat (valgfritt)</Label>
+              <Textarea id="note" rows={3} value={note} onChange={e => setNote(e.target.value)} placeholder="Begrunn vurderingen …" />
+            </div>
+            {error && <p className="text-sm text-destructive-text" role="alert">{error}</p>}
+            <DialogFooter className="sm:justify-stretch [&>*]:flex-1">
+              <Button variant="destructive" onClick={() => void decide('rejected')}><X aria-hidden="true" className="size-4" /> Avvis</Button>
+              <Button variant="secondary" onClick={() => void decide('deferred')}><Clock3 aria-hidden="true" className="size-4" /> Senere</Button>
+              <Button onClick={() => void decide('approved')}><Check aria-hidden="true" className="size-4" /> Godkjenn</Button>
+            </DialogFooter>
+          </DialogContent>
+        )}
+      </Dialog>
+    </div>
+  )
 }
 
-function Detail({label,value,note}:{label:string;value:string;note?:string|null}){return <div className="detail"><span>{label}</span><b>{value}</b>{note && <p>{note}</p>}</div>}
+function Detail({ label, value, note }: { label: string; value: string; note?: string | null }) {
+  return (
+    <div className="border-b py-3">
+      <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
+      <b className="mt-1.5 block break-words text-sm font-medium">{value}</b>
+      {note && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{note}</p>}
+    </div>
+  )
+}
