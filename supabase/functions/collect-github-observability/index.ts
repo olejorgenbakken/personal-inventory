@@ -1,16 +1,16 @@
-import postgres from "npm:postgres@3.4.7";
+import postgres from 'npm:postgres@3.4.7';
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://inventory.lmfaole.party",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-observability-secret",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  'Access-Control-Allow-Origin': 'https://inventory.lmfaole.party',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-observability-secret',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
 const required = (name: string) => {
@@ -31,14 +31,14 @@ async function githubGet<T>(url: URL, token: string): Promise<T> {
   const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
     },
   });
   if (!response.ok) {
     const code =
       response.status === 403
-        ? "github_forbidden_or_rate_limited"
+        ? 'github_forbidden_or_rate_limited'
         : `github_http_${response.status}`;
     throw new Error(code);
   }
@@ -49,10 +49,10 @@ async function githubPages(path: string, token: string): Promise<GitHubItem[]> {
   const output: GitHubItem[] = [];
   for (let page = 1; page <= 10; page++) {
     const url = new URL(`https://api.github.com/repos/${path}`);
-    url.searchParams.set("per_page", "100");
-    url.searchParams.set("page", String(page));
+    url.searchParams.set('per_page', '100');
+    url.searchParams.set('page', String(page));
     const pageItems = await githubGet<GitHubItem[]>(url, token);
-    if (!Array.isArray(pageItems)) throw new Error("github_invalid_response");
+    if (!Array.isArray(pageItems)) throw new Error('github_invalid_response');
     output.push(...pageItems);
     if (pageItems.length < 100) break;
   }
@@ -67,9 +67,9 @@ async function collect(
 ): Promise<{ metrics: Metric[]; warnings: string[] }> {
   const metrics: Metric[] = [];
   const warnings: string[] = [];
-  const base = repo.replace(/^\/+|\/+$/g, "");
+  const base = repo.replace(/^\/+|\/+$/g, '');
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(base)) {
-    throw new Error("invalid_repository");
+    throw new Error('invalid_repository');
   }
   const queryWindow = `?since=${encodeURIComponent(
     since.toISOString(),
@@ -81,8 +81,8 @@ async function collect(
     githubPages(`${base}/issues?state=all&sort=updated&direction=desc`, token),
     (async () => {
       const url = new URL(`https://api.github.com/repos/${base}/actions/runs`);
-      url.searchParams.set("created", `>=${since.toISOString()}`);
-      url.searchParams.set("per_page", "100");
+      url.searchParams.set('created', `>=${since.toISOString()}`);
+      url.searchParams.set('per_page', '100');
       try {
         const response = await githubGet<{ workflow_runs?: GitHubItem[] }>(url, token);
         return response.workflow_runs ?? [];
@@ -90,7 +90,7 @@ async function collect(
         warnings.push(
           error instanceof Error
             ? error.message
-            : "github_actions_unavailable",
+            : 'github_actions_unavailable',
         );
         return [];
       }
@@ -98,7 +98,7 @@ async function collect(
   ]);
 
   const inWindow = (value: unknown) =>
-    typeof value === "string" &&
+    typeof value === 'string' &&
     Date.parse(value) >= since.getTime() &&
     Date.parse(value) <= until.getTime();
   const sample = (key: string, value: number) =>
@@ -106,21 +106,21 @@ async function collect(
       key,
       value,
       observedAt: until.toISOString(),
-      dimensions: { window: "7d" },
+      dimensions: { window: '7d' },
     });
 
-  sample("github.commits", commits.length);
+  sample('github.commits', commits.length);
   const pullOpened = pulls.filter((item) => inWindow(item.created_at));
-  sample("github.pull_requests_opened", pullOpened.length);
+  sample('github.pull_requests_opened', pullOpened.length);
   sample(
-    "github.pull_requests_merged",
+    'github.pull_requests_merged',
     pulls.filter((item) => inWindow(item.merged_at)).length,
   );
   sample(
-    "github.pull_requests_closed_unmerged",
+    'github.pull_requests_closed_unmerged',
     pulls.filter(
       (item) =>
-        item.state === "closed" &&
+        item.state === 'closed' &&
         !item.merged_at &&
         inWindow(item.closed_at),
     ).length,
@@ -128,33 +128,33 @@ async function collect(
 
   const repositoryIssues = issues.filter((item) => !item.pull_request);
   sample(
-    "github.issues_opened",
+    'github.issues_opened',
     repositoryIssues.filter((item) => inWindow(item.created_at)).length,
   );
   sample(
-    "github.issues_closed",
+    'github.issues_closed',
     repositoryIssues.filter((item) => inWindow(item.closed_at)).length,
   );
-  sample("github.workflow_runs", workflowRuns.length);
+  sample('github.workflow_runs', workflowRuns.length);
   sample(
-    "github.workflow_failures",
+    'github.workflow_failures',
     workflowRuns.filter((run) =>
-      ["failure", "timed_out", "action_required"].includes(
+      ['failure', 'timed_out', 'action_required'].includes(
         String(run.conclusion),
       ),
     ).length,
   );
 
   const durations = workflowRuns.flatMap((run) => {
-    const start = Date.parse(String(run.run_started_at ?? ""));
-    const end = Date.parse(String(run.updated_at ?? ""));
+    const start = Date.parse(String(run.run_started_at ?? ''));
+    const end = Date.parse(String(run.updated_at ?? ''));
     return Number.isFinite(start) && Number.isFinite(end) && end >= start
       ? [end - start]
       : [];
   });
   if (durations.length) {
     sample(
-      "github.workflow_duration_ms",
+      'github.workflow_duration_ms',
       durations.reduce((a, b) => a + b, 0) / durations.length,
     );
   }
@@ -163,21 +163,21 @@ async function collect(
 }
 
 Deno.serve(async (request) => {
-  if (request.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+  if (request.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
   }
-  if (request.method !== "POST") {
-    return json({ error: "method_not_allowed" }, 405);
-  }
-
-  const expected = required("OBSERVABILITY_INGESTION_SECRET");
-  if (request.headers.get("x-observability-secret") !== expected) {
-    return json({ error: "unauthorized" }, 401);
+  if (request.method !== 'POST') {
+    return json({ error: 'method_not_allowed' }, 405);
   }
 
-  const databaseUrl = required("SUPABASE_DB_URL");
-  const githubToken = required("GITHUB_TOKEN");
-  const repo = required("GITHUB_REPOSITORY");
+  const expected = required('OBSERVABILITY_INGESTION_SECRET');
+  if (request.headers.get('x-observability-secret') !== expected) {
+    return json({ error: 'unauthorized' }, 401);
+  }
+
+  const databaseUrl = required('SUPABASE_DB_URL');
+  const githubToken = required('GITHUB_TOKEN');
+  const repo = required('GITHUB_REPOSITORY');
   const sql = postgres(databaseUrl, {
     max: 1,
     prepare: false,
@@ -216,7 +216,7 @@ Deno.serve(async (request) => {
       `;
     }
 
-    const status = result.warnings.length ? "partial" : "succeeded";
+    const status = result.warnings.length ? 'partial' : 'succeeded';
     await sql`
       update app_private.observability_collection_runs
       set status = ${status}, finished_at = now(), metrics_written = ${result.metrics.length},
@@ -232,7 +232,7 @@ Deno.serve(async (request) => {
       warnings: result.warnings,
     });
   } catch (error) {
-    const code = error instanceof Error ? error.message : "collector_failed";
+    const code = error instanceof Error ? error.message : 'collector_failed';
     if (runId) {
       await sql`
         update app_private.observability_collection_runs
