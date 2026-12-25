@@ -2,12 +2,18 @@ import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 async function expectMinimumTargetSize(page: Page) {
-  const targets = await page.locator('button:visible, a[href]:visible, input:visible, select:visible, textarea:visible').evaluateAll((elements) =>
-    elements.map((element) => {
-      const { width, height } = element.getBoundingClientRect()
-      return { name: element.getAttribute('aria-label') || element.textContent?.trim() || element.tagName, width, height }
-    }),
-  )
+  const targets = await page
+    .locator('button:visible, a[href]:visible, input:visible, select:visible, textarea:visible')
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const { width, height } = element.getBoundingClientRect()
+        return {
+          name: element.getAttribute('aria-label') || element.textContent?.trim() || element.tagName,
+          width,
+          height,
+        }
+      }),
+    )
   for (const target of targets) {
     expect(target.width, `${target.name} target width`).toBeGreaterThanOrEqual(44)
     expect(target.height, `${target.name} target height`).toBeGreaterThanOrEqual(44)
