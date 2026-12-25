@@ -83,3 +83,8 @@ Before enabling AI:
 - Add schema validation, rate limits, spend limits, and observability.
 - Build an eval set with normal, ambiguous, adversarial, malformed, and refusal examples.
 - Verify the complete browser → server → model → validated response flow.
+
+
+# Platform observability
+
+See [PLATFORM-OBSERVABILITY.md](PLATFORM-OBSERVABILITY.md) for the provider-neutral backend ingestion architecture, metric catalogue, security boundaries and rollout plan. Metric samples and collection state are stored only in app_private; provider credentials belong in Edge Function secrets. The frontend remains a thin consumer and no dashboard is part of the initial ingestion phase.
