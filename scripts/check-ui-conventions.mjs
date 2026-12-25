@@ -6,19 +6,19 @@ const sourceExtensions = new Set(['.ts', '.tsx'])
 const forbiddenPatterns = [
   {
     pattern:
-      /\\b(?:bg|text|border|ring|outline|fill|stroke|decoration|divide)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\\d{2,3})?(?:\\/\\d{1,3})?\\b/g,
+      /\b(?:bg|text|border|ring|outline|fill|stroke|decoration|divide)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\d{2,3})?(?:\/\d{1,3})?\b/g,
     message: 'Use semantic design-token color utilities instead of palette-specific colors.',
   },
   {
-    pattern: /\\b(?:bg|text|border|ring|outline)-\\[(?:#|rgb\\(|rgba\\(|hsl\\(|hsla\\()/g,
+    pattern: /\b(?:bg|text|border|ring|outline)-\[(?:#|rgb\(|rgba\(|hsl\(|hsla\()/g,
     message: 'Define custom colors as design tokens instead of arbitrary color values.',
   },
   {
-    pattern: /\\bbg-gradient-to-/g,
+    pattern: /\bbg-gradient-to-/g,
     message: 'Avoid decorative gradients; use the established surface and color tokens.',
   },
   {
-    pattern: /\\bstyle\\s*=/g,
+    pattern: /\bstyle\s*=/g,
     message: 'Avoid inline styles; use shared components and design tokens.',
   },
 ]
@@ -42,7 +42,7 @@ for (const file of files) {
   const content = await readFile(file, 'utf8')
   for (const { pattern, message } of forbiddenPatterns) {
     for (const match of content.matchAll(pattern)) {
-      const line = content.slice(0, match.index).split('\\n').length
+      const line = content.slice(0, match.index).split('\n').length
       violations.push(`${file}:${line}: ${message}`)
     }
   }
