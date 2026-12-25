@@ -32,6 +32,19 @@ This file is the authoritative operating contract for humans and coding agents. 
 - Remove dead code and obsolete docs when safe; do not silently change product behavior during refactors.
 - Use semantic HTML and native controls where possible. Prefer existing components in `src/components/ui/` and established design tokens.
 
+## Frontend simplicity and visual restraint
+- Prefer the simplest interface that fully supports the user's task. Every visible element must communicate useful information, enable an action or provide necessary orientation.
+- Establish a clear hierarchy: one page title, concise section labels, readable content and an obvious primary action. Avoid competing focal points and multiple primary actions in the same context.
+- Prefer typography, spacing and alignment over borders, shadows, cards, color blocks or decorative icons. Use a card only when grouping or interaction genuinely benefits from a distinct surface.
+- Remove redundant labels, repeated explanations, decorative headings, duplicate actions and status indicators that repeat nearby text.
+- Use progressive disclosure for secondary details and infrequent actions. Keep essential information and common actions visible; do not hide core functionality to achieve visual minimalism.
+- Prefer text labels and familiar native patterns over icon-only controls. Use icons only when they improve recognition; never add icons purely for decoration.
+- Keep color purposeful and restrained. Reserve accent color for interactive emphasis and meaningful states; do not use color as decoration or the sole carrier of meaning.
+- Use a consistent spacing, type and component scale. Avoid one-off visual treatments, arbitrary radii, unnecessary animation and layout complexity.
+- Prefer existing components and design tokens. Do not create a new component, abstraction or variant for a one-off presentation unless it materially reduces complexity or improves consistency.
+- Before adding UI, ask whether existing content, a simpler control or a direct interaction already solves the problem. Prefer deleting unnecessary UI over adding another layer.
+- Minimalism must not reduce accessibility, discoverability, feedback, touch target size or clarity of destructive actions.
+ 
 ## Mobile-first UX and accessibility
 - Design from 320 CSS px upward; enhance for tablet and desktop rather than shrinking desktop layouts.
 - No horizontal page overflow at 320, 360, 390, 768 and 1280 px. Test real content lengths, not only placeholders.
