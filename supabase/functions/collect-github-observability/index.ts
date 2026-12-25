@@ -1,8 +1,7 @@
 import postgres from 'npm:postgres@3.4.7'
 const corsHeaders = {
   'Access-Control-Allow-Origin': 'https://inventory.lmfaole.party',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-observability-secret',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-observability-secret',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 const json = (body: unknown, status = 200) =>
@@ -31,10 +30,7 @@ async function githubGet<T>(url: URL, token: string): Promise<T> {
     },
   })
   if (!response.ok) {
-    const code =
-      response.status === 403
-        ? 'github_forbidden_or_rate_limited'
-        : `github_http_${response.status}`
+    const code = response.status === 403 ? 'github_forbidden_or_rate_limited' : `github_http_${response.status}`
     throw new Error(code)
   }
   return (await response.json()) as T
@@ -58,11 +54,7 @@ async function githubPages(path: string, token: string): Promise<PageResult> {
   return { items, truncated }
 }
 
-async function githubWorkflowRuns(
-  repo: string,
-  token: string,
-  since: Date,
-): Promise<PageResult> {
+async function githubWorkflowRuns(repo: string, token: string, since: Date): Promise<PageResult> {
   const items: GitHubItem[] = []
   let totalCount: number | null = null
   let truncated = false
@@ -109,9 +101,7 @@ async function collect(
     githubPages(`${base}/pulls?state=all&sort=updated&direction=desc`, token),
     githubPages(`${base}/issues?state=all&sort=updated&direction=desc`, token),
     githubWorkflowRuns(base, token, since).catch((error) => {
-      warnings.push(
-        error instanceof Error ? error.message : 'github_actions_unavailable',
-      )
+      warnings.push(error instanceof Error ? error.message : 'github_actions_unavailable')
       return null
     }),
   ])
@@ -124,9 +114,7 @@ async function collect(
   if (issuePage.truncated) warnings.push('github_issues_pagination_limit_reached')
   if (workflowPage?.truncated) warnings.push('github_actions_pagination_limit_reached')
   const inWindow = (value: unknown) =>
-    typeof value === 'string' &&
-    Date.parse(value) >= since.getTime() &&
-    Date.parse(value) <= until.getTime()
+    typeof value === 'string' && Date.parse(value) >= since.getTime() && Date.parse(value) <= until.getTime()
   const sample = (key: string, value: number) =>
     metrics.push({
       key,
@@ -137,50 +125,31 @@ async function collect(
   sample('github.commits', commits.length)
   const pullOpened = pulls.filter((item) => inWindow(item.created_at))
   sample('github.pull_requests_opened', pullOpened.length)
-  sample(
-    'github.pull_requests_merged',
-    pulls.filter((item) => inWindow(item.merged_at)).length,
-  )
+  sample('github.pull_requests_merged', pulls.filter((item) => inWindow(item.merged_at)).length)
   sample(
     'github.pull_requests_closed_unmerged',
-    pulls.filter(
-      (item) =>
-        item.state === 'closed' &&
-        !item.merged_at &&
-        inWindow(item.closed_at),
-    ).length,
+    pulls.filter((item) => item.state === 'closed' && !item.merged_at && inWindow(item.closed_at)).length,
   )
   const repositoryIssues = issues.filter((item) => !item.pull_request)
-  sample(
-    'github.issues_opened',
-    repositoryIssues.filter((item) => inWindow(item.created_at)).length,
-  )
-  sample(
-    'github.issues_closed',
-    repositoryIssues.filter((item) => inWindow(item.closed_at)).length,
-  )
+  sample('github.issues_opened', repositoryIssues.filter((item) => inWindow(item.created_at)).length)
+  sample('github.issues_closed', repositoryIssues.filter((item) => inWindow(item.closed_at)).length)
   if (workflowPage !== null) {
     sample('github.workflow_runs', workflowRuns.length)
     sample(
       'github.workflow_failures',
-      workflowRuns.filter((run) =>
-        run.status === 'completed' &&
-        ['failure', 'timed_out', 'action_required'].includes(String(run.conclusion)),
+      workflowRuns.filter(
+        (run) =>
+          run.status === 'completed' && ['failure', 'timed_out', 'action_required'].includes(String(run.conclusion)),
       ).length,
     )
     const durations = workflowRuns.flatMap((run) => {
       if (run.status !== 'completed') return []
       const start = Date.parse(String(run.run_started_at ?? ''))
       const end = Date.parse(String(run.updated_at ?? ''))
-      return Number.isFinite(start) && Number.isFinite(end) && end >= start
-        ? [end - start]
-        : []
+      return Number.isFinite(start) && Number.isFinite(end) && end >= start ? [end - start] : []
     })
     if (durations.length) {
-      sample(
-        'github.workflow_duration_ms',
-        durations.reduce((a, b) => a + b, 0) / durations.length,
-      )
+      sample('github.workflow_duration_ms', durations.reduce((a, b) => a + b, 0) / durations.length)
     }
   }
 
