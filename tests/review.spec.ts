@@ -254,13 +254,23 @@ test('navigation uses real links with valid destinations and stays within strict
   const navigation = page.getByRole('navigation', { name: 'Hovedmeny' })
   await expect(navigation.getByRole('link', { name: 'Oversikt' })).toHaveAttribute('href', '#dashboard')
   await expect(navigation.getByRole('link', { name: 'Unntak' })).toHaveAttribute('href', '#exceptions')
+  await expect(page.getByRole('link', { name: 'Se unntak' })).toHaveAttribute('href', '#exceptions')
 
   for (const width of [320, 360, 390, 430, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 })
+    await navigation.getByRole('link', { name: 'Unntak' }).click()
+    await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+    if (width >= 1024) {
+      await expect(page.getByRole('tablist', { name: 'Filtrer køen' })).toBeVisible()
+      await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeHidden()
+    } else {
+      await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
+    }
     await expectNoHorizontalOverflow(page, width)
     const mainWidth = await page.locator('main').last().evaluate((element) => element.getBoundingClientRect().width)
     if (width > 1024) expect(mainWidth, 'primary content width').toBeLessThanOrEqual(960)
     await expectMinimumTargetSize(page)
+    await navigation.getByRole('link', { name: 'Oversikt' }).click()
   }
 
   await navigation.getByRole('link', { name: 'Unntak' }).click()
