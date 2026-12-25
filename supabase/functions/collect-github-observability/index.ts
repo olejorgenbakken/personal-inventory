@@ -216,7 +216,7 @@ Deno.serve(async (request) => {
           (
             ${sourceId}, ${runId}, ${metric.key}, ${metric.observedAt},
             ${since.toISOString()}, ${until.toISOString()}, ${metric.value},
-            ${JSON.stringify(metric.dimensions ?? {})}::jsonb
+            ${JSON.stringify(metric.dimensions ?? {})}::text::jsonb
           )
         on conflict (source_id, metric_key, observed_at, dimensions) do update
           set collection_run_id = excluded.collection_run_id, period_start = excluded.period_start,
