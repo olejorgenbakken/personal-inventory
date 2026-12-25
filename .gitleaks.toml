@@ -1,0 +1,4 @@
+title = "Personal Inventory Gitleaks policy"
+
+[extend]
+useDefault = true

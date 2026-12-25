@@ -1,27 +1,26 @@
 # Personal Inventory
 
-> Private dashboard-first ambient app (React/Vite frontend, Supabase backend,
-> Vercel hosting). Background automation by default; manual review only for
-> exceptions. Most data processing happens in Supabase, frontend is thin.
+> Private, dashboard-first ambient app. React 19 + TypeScript + Vite frontend; Supabase backend; Vercel hosting.
 
 ## Start here
-- [AGENTS.md](AGENTS.md): single source of truth — core values, security
-  boundaries, working rules, commands, repo map.
-- [README.md](README.md): human overview and local development.
+- [AGENTS.md](AGENTS.md) — authoritative engineering, security, mobile-first, accessibility and AI-native operating contract.
+- [README.md](README.md) — product overview and local development.
 
-## Docs
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): RPC contracts, Supabase-first
-  data processing, ambient thresholds, AI platform direction.
-- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md): shadcn/ui on Base UI,
-  Geist tokens, component rules.
-- [docs/REPO-SETTINGS.md](docs/REPO-SETTINGS.md): GitHub settings checklist.
+## Architecture and design
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — backend contracts, Supabase-first processing and AI platform direction.
+- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) — visual tokens and component conventions.
+- [docs/ENGINEERING-STANDARDS.md](docs/ENGINEERING-STANDARDS.md) — quality gates, mobile-first UX, accessibility and AI engineering practices.
+- [docs/REPO-SETTINGS.md](docs/REPO-SETTINGS.md) — GitHub settings checklist.
 
-## Skills (.agents/skills/)
-- ambient-computing: automate by default, surface only exceptions.
-- supabase-first: processing in Postgres/Edge/pg_cron, thin frontend.
-- ui-quality: UX, design system, accessibility, React quality.
-- ai-feature-engineering: server-side AI, structured output, evals.
-- verification: evidence-based checks before claiming done.
+## Agent procedures
+Task-specific workflows live in `.agents/skills/`: ambient-computing, supabase-first, ui-quality, ai-feature-engineering and verification.
 
 ## Commands
-npm ci · npm run dev · npm run check · npm run test:e2e
+```sh
+npm ci
+npm run dev
+npm run check
+npm run test:e2e
+```
+
+For policy, follow AGENTS.md. This index is navigation only.

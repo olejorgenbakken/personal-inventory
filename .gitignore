@@ -9,3 +9,16 @@ coverage
 test-results
 playwright-report
 *.tsbuildinfo
+
+# Local credentials, exports, and private key material
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+credentials*.json
+secrets*.json
+*.tfstate
+*.tfstate.backup
