@@ -1,6 +1,19 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+async function expectMinimumTargetSize(page: Page) {
+  const targets = await page.locator('button:visible, a[href]:visible, input:visible, select:visible, textarea:visible').evaluateAll((elements) =>
+    elements.map((element) => {
+      const { width, height } = element.getBoundingClientRect()
+      return { name: element.getAttribute('aria-label') || element.textContent?.trim() || element.tagName, width, height }
+    }),
+  )
+  for (const target of targets) {
+    expect(target.width, `${target.name} target width`).toBeGreaterThanOrEqual(44)
+    expect(target.height, `${target.name} target height`).toBeGreaterThanOrEqual(44)
+  }
+}
+
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page: page as never })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -14,6 +27,7 @@ test('login screen is accessible and sends magic link', async ({ page }) => {
   )
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Alt ditt, samlet.' })).toBeVisible()
+  await expect(page.locator('h1')).toHaveCount(1)
   await expectNoAxeViolations(page)
   await page.getByLabel('E-postadresse').fill('ole@example.no')
   await page.getByRole('button', { name: 'Send innloggingslenke' }).click()
@@ -23,7 +37,7 @@ test('login screen is accessible and sends magic link', async ({ page }) => {
 })
 
 test('login screen reflows without horizontal overflow on narrow phones', async ({ page }) => {
-  for (const width of [320, 360, 390]) {
+  for (const width of [320, 360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Alt ditt, samlet.' })).toBeVisible()
@@ -104,14 +118,18 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
   })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Oversikt' })).toBeVisible()
+  await expect(page.locator('h1')).toHaveCount(1)
+  await expectMinimumTargetSize(page)
   await expect(page.getByText('383')).toBeVisible()
   await expect(page.getByText('Konkurranser')).toBeVisible()
   await expect(page.getByText('Konkurrenter')).toHaveCount(0)
   await page.getByRole('button', { name: 'Se unntak' }).click()
   await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+  await expectMinimumTargetSize(page)
   await expectNoAxeViolations(page)
   await page.getByRole('button', { name: /Bookingbekreftelse/ }).click()
   await expect(page.getByRole('dialog', { name: 'Vurder e-post' })).toBeVisible()
+  await expectMinimumTargetSize(page)
   await page.getByRole('button', { name: 'Godkjenn' }).click()
   await expect(page.getByText('Ingen treff')).toBeVisible()
 })
