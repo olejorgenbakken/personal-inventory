@@ -1,6 +1,6 @@
 begin;
 
-select plan(18);
+select plan(19);
 
 create schema pgtap_security_test;
 
@@ -128,39 +128,33 @@ select lives_ok(
 );
 
 select throws_ok(
-  $$insert into pgtap_security_test.owner_records (owner_id, note)
-    values ('22222222-2222-4222-8222-222222222222', 'forged owner')$$,
+  $insert into pgtap_security_test.owner_records (owner_id, note)
+    values ('22222222-2222-4222-8222-222222222222', 'forged owner')$,
   '42501',
+  null,
   'User A cannot insert a row owned by User B'
 );
 
-select is(
-  (with changed as (
-    update pgtap_security_test.owner_records
+select lives_ok(
+  $update pgtap_security_test.owner_records
        set note = 'updated by A'
-     where id = 1
-     returning 1
-  ) select count(*)::integer from changed),
-  1,
+     where id = 1$,
   'User A can update their own row'
 );
 
-select is(
-  (with changed as (
-    update pgtap_security_test.owner_records
+select lives_ok(
+  $update pgtap_security_test.owner_records
        set note = 'unauthorized update'
-     where id = 2
-     returning 1
-  ) select count(*)::integer from changed),
-  0,
-  'User A cannot update User B row'
+     where id = 2$,
+  'User A cannot update User B row without an error'
 );
 
 select throws_ok(
-  $$update pgtap_security_test.owner_records
+  $update pgtap_security_test.owner_records
        set owner_id = '22222222-2222-4222-8222-222222222222'
-     where id = 1$$,
+     where id = 1$,
   '42501',
+  null,
   'User A cannot transfer ownership of their row'
 );
 
@@ -176,6 +170,12 @@ select is(
   (select note from pgtap_security_test.owner_records where id = 1),
   'updated by A',
   'Successful update is persisted'
+);
+
+select is(
+  (select note from pgtap_security_test.owner_records where id = 2),
+  'owner B',
+  'Unauthorized update leaves User B row unchanged'
 );
 
 set local role authenticated;
