@@ -22,6 +22,11 @@ This file is the authoritative operating contract for humans and coding agents. 
 - A secret scanner finding must be investigated, not broadly allowlisted. Add narrow documented false-positive rules only when the value is demonstrably non-secret.
 - If a credential was exposed, revoke/rotate it. Deleting it from the current file is not remediation.
 
+## Domain-specific engineering standards
+- Frontend work MUST follow `docs/FRONTEND-STANDARDS.md` in addition to this file and `docs/ENGINEERING-STANDARDS.md`. This includes semantic links/actions, responsive layout, WCAG 2.2 AA, TypeScript trust boundaries, security and performance.
+- Database, SQL, Supabase, RPC, Edge Function or data-contract work MUST follow `docs/DATABASE-STANDARDS.md`. Read the installed Supabase skill and current Supabase changelog/docs before implementation; verify CLI commands with the installed CLI help.
+- A documented standard is not automatically CI-enforced. Report which rules are checked automatically and which still require review or a database test harness. Never claim enforcement or verification that does not exist.
+
 ## Engineering and code quality
 - TypeScript strictness is a design constraint. Avoid `any`, unsafe casts, non-null assertions and ignored errors; justify unavoidable cases inline.
 - Prefer small, cohesive modules and explicit domain types. Keep components focused; extract reusable behavior only when it reduces complexity.
@@ -109,7 +114,9 @@ Node version is pinned in `.nvmrc`. CI must use `npm ci`, never `npm install`.
 - `tests/`: Playwright and accessibility tests
 - `docs/ARCHITECTURE.md`: backend and data contracts
 - `docs/DESIGN-SYSTEM.md`: visual system and component conventions
-- `docs/ENGINEERING-STANDARDS.md`: quality, mobile, accessibility and AI practices
+- `docs/ENGINEERING-STANDARDS.md`: cross-cutting quality gates, review checklist and engineering index
+- `docs/FRONTEND-STANDARDS.md`: detailed React, TypeScript, HTML semantics, mobile, accessibility, CSS, security and performance rules
+- `docs/DATABASE-STANDARDS.md`: PostgreSQL/Supabase schema, SQL, migrations, RLS, performance, testing and operations rules
 - `docs/REPO-SETTINGS.md`: GitHub settings requiring UI permissions
 - `.agents/skills/`: task-specific agent procedures
 - `llms.txt`: machine-readable repository index
