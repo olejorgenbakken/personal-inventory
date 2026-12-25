@@ -1,32 +1,27 @@
-import postgres from 'npm:postgres@3.4.7';
-
+import postgres from 'npm:postgres@3.4.7'
 const corsHeaders = {
   'Access-Control-Allow-Origin': 'https://inventory.lmfaole.party',
   'Access-Control-Allow-Headers':
     'authorization, x-client-info, apikey, content-type, x-observability-secret',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-
+}
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
-
+  })
 const required = (name: string) => {
-  const value = Deno.env.get(name);
-  if (!value) throw new Error(`missing_${name.toLowerCase()}`);
-  return value;
-};
-
-type GitHubItem = Record<string, unknown>;
+  const value = Deno.env.get(name)
+  if (!value) throw new Error(`missing_${name.toLowerCase()}`)
+  return value
+}
+type GitHubItem = Record<string, unknown>
 type Metric = {
-  key: string;
-  value: number;
-  observedAt: string;
-  dimensions?: Record<string, string>;
-};
-
+  key: string
+  value: number
+  observedAt: string
+  dimensions?: Record<string, string>
+}
 async function githubGet<T>(url: URL, token: string): Promise<T> {
   const response = await fetch(url, {
     headers: {
@@ -34,29 +29,29 @@ async function githubGet<T>(url: URL, token: string): Promise<T> {
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
     },
-  });
+  })
   if (!response.ok) {
     const code =
       response.status === 403
         ? 'github_forbidden_or_rate_limited'
-        : `github_http_${response.status}`;
-    throw new Error(code);
+        : `github_http_${response.status}`
+    throw new Error(code)
   }
-  return (await response.json()) as T;
+  return (await response.json()) as T
 }
 
 async function githubPages(path: string, token: string): Promise<GitHubItem[]> {
-  const output: GitHubItem[] = [];
+  const output: GitHubItem[] = []
   for (let page = 1; page <= 10; page++) {
-    const url = new URL(`https://api.github.com/repos/${path}`);
-    url.searchParams.set('per_page', '100');
-    url.searchParams.set('page', String(page));
-    const pageItems = await githubGet<GitHubItem[]>(url, token);
-    if (!Array.isArray(pageItems)) throw new Error('github_invalid_response');
-    output.push(...pageItems);
-    if (pageItems.length < 100) break;
+    const url = new URL(`https://api.github.com/repos/${path}`)
+    url.searchParams.set('per_page', '100')
+    url.searchParams.set('page', String(page))
+    const pageItems = await githubGet<GitHubItem[]>(url, token)
+    if (!Array.isArray(pageItems)) throw new Error('github_invalid_response')
+    output.push(...pageItems)
+    if (pageItems.length < 100) break
   }
-  return output;
+  return output
 }
 
 async function collect(
@@ -65,59 +60,56 @@ async function collect(
   since: Date,
   until: Date,
 ): Promise<{ metrics: Metric[]; warnings: string[] }> {
-  const metrics: Metric[] = [];
-  const warnings: string[] = [];
-  const base = repo.replace(/^\/+|\/+$/g, '');
+  const metrics: Metric[] = []
+  const warnings: string[] = []
+  const base = repo.replace(/^\/+|\/+$/g, '')
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(base)) {
-    throw new Error('invalid_repository');
+    throw new Error('invalid_repository')
   }
   const queryWindow = `?since=${encodeURIComponent(
     since.toISOString(),
-  )}&until=${encodeURIComponent(until.toISOString())}`;
-
+  )}&until=${encodeURIComponent(until.toISOString())}`
   const [commits, pulls, issues, workflowRuns] = await Promise.all([
     githubPages(`${base}/commits${queryWindow}`, token),
     githubPages(`${base}/pulls?state=all&sort=updated&direction=desc`, token),
     githubPages(`${base}/issues?state=all&sort=updated&direction=desc`, token),
     (async () => {
-      const url = new URL(`https://api.github.com/repos/${base}/actions/runs`);
-      url.searchParams.set('created', `>=${since.toISOString()}`);
-      url.searchParams.set('per_page', '100');
+      const url = new URL(`https://api.github.com/repos/${base}/actions/runs`)
+      url.searchParams.set('created', `>=${since.toISOString()}`)
+      url.searchParams.set('per_page', '100')
       try {
         const response = await githubGet<{
-          workflow_runs?: GitHubItem[];
-        }>(url, token);
-        return response.workflow_runs ?? [];
+          workflow_runs?: GitHubItem[]
+        }>(url, token)
+        return response.workflow_runs ?? []
       } catch (error) {
         warnings.push(
           error instanceof Error
             ? error.message
             : 'github_actions_unavailable',
-        );
-        return [];
+        )
+        return []
       }
     })(),
-  ]);
-
+  ])
   const inWindow = (value: unknown) =>
     typeof value === 'string' &&
     Date.parse(value) >= since.getTime() &&
-    Date.parse(value) <= until.getTime();
+    Date.parse(value) <= until.getTime()
   const sample = (key: string, value: number) =>
     metrics.push({
       key,
       value,
       observedAt: until.toISOString(),
       dimensions: { window: '7d' },
-    });
-
-  sample('github.commits', commits.length);
-  const pullOpened = pulls.filter((item) => inWindow(item.created_at));
-  sample('github.pull_requests_opened', pullOpened.length);
+    })
+  sample('github.commits', commits.length)
+  const pullOpened = pulls.filter((item) => inWindow(item.created_at))
+  sample('github.pull_requests_opened', pullOpened.length)
   sample(
     'github.pull_requests_merged',
     pulls.filter((item) => inWindow(item.merged_at)).length,
-  );
+  )
   sample(
     'github.pull_requests_closed_unmerged',
     pulls.filter(
@@ -126,18 +118,17 @@ async function collect(
         !item.merged_at &&
         inWindow(item.closed_at),
     ).length,
-  );
-
-  const repositoryIssues = issues.filter((item) => !item.pull_request);
+  )
+  const repositoryIssues = issues.filter((item) => !item.pull_request)
   sample(
     'github.issues_opened',
     repositoryIssues.filter((item) => inWindow(item.created_at)).length,
-  );
+  )
   sample(
     'github.issues_closed',
     repositoryIssues.filter((item) => inWindow(item.closed_at)).length,
-  );
-  sample('github.workflow_runs', workflowRuns.length);
+  )
+  sample('github.workflow_runs', workflowRuns.length)
   sample(
     'github.workflow_failures',
     workflowRuns.filter((run) =>
@@ -145,67 +136,64 @@ async function collect(
         String(run.conclusion),
       ),
     ).length,
-  );
-
+  )
   const durations = workflowRuns.flatMap((run) => {
-    const start = Date.parse(String(run.run_started_at ?? ''));
-    const end = Date.parse(String(run.updated_at ?? ''));
+    const start = Date.parse(String(run.run_started_at ?? ''))
+    const end = Date.parse(String(run.updated_at ?? ''))
     return Number.isFinite(start) && Number.isFinite(end) && end >= start
       ? [end - start]
-      : [];
-  });
+      : []
+  })
   if (durations.length) {
     sample(
       'github.workflow_duration_ms',
       durations.reduce((a, b) => a + b, 0) / durations.length,
-    );
+    )
   }
 
-  return { metrics, warnings };
+  return { metrics, warnings }
 }
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', { headers: corsHeaders })
   }
   if (request.method !== 'POST') {
-    return json({ error: 'method_not_allowed' }, 405);
+    return json({ error: 'method_not_allowed' }, 405)
   }
 
-  const expected = required('OBSERVABILITY_INGESTION_SECRET');
+  const expected = required('OBSERVABILITY_INGESTION_SECRET')
   if (request.headers.get('x-observability-secret') !== expected) {
-    return json({ error: 'unauthorized' }, 401);
+    return json({ error: 'unauthorized' }, 401)
   }
 
-  const databaseUrl = required('SUPABASE_DB_URL');
-  const githubToken = required('GITHUB_TOKEN');
-  const repo = required('GITHUB_REPOSITORY');
+  const databaseUrl = required('SUPABASE_DB_URL')
+  const githubToken = required('GITHUB_TOKEN')
+  const repo = required('GITHUB_REPOSITORY')
   const sql = postgres(databaseUrl, {
     max: 1,
     prepare: false,
     idle_timeout: 5,
-  });
-  const until = new Date();
-  const since = new Date(until.getTime() - 7 * 24 * 60 * 60 * 1000);
-  let runId: string | null = null;
-  let sourceId: string | null = null;
-
+  })
+  const until = new Date()
+  const since = new Date(until.getTime() - 7 * 24 * 60 * 60 * 1000)
+  let runId: string | null = null
+  let sourceId: string | null = null
   try {
     const sourceRows = await sql`
       insert into app_private.observability_sources (provider, external_account_id, display_name, status, capabilities)
       values ('github', ${repo}, ${repo}, 'active', '["repository","commits","pull_requests","issues","actions"]'::jsonb)
       on conflict (provider, external_account_id) do update set display_name = excluded.display_name, status = 'active', updated_at = now()
       returning id
-    `;
-    sourceId = String(sourceRows[0].id);
+    `
+    sourceId = String(sourceRows[0].id)
     const runRows = await sql`
       insert into app_private.observability_collection_runs (source_id, collector, status, window_start, window_end)
       values (${sourceId}, 'github', 'running', ${since.toISOString()}, ${until.toISOString()})
       returning id
-    `;
-    runId = String(runRows[0].id);
-
-    const result = await collect(repo, githubToken, since, until);
+    `
+    runId = String(runRows[0].id)
+    const result = await collect(repo, githubToken, since, until)
     for (const metric of result.metrics) {
       await sql`
         insert into app_private.observability_metric_samples
@@ -215,41 +203,41 @@ Deno.serve(async (request) => {
         on conflict (source_id, metric_key, observed_at, dimensions) do update
           set collection_run_id = excluded.collection_run_id, period_start = excluded.period_start,
               period_end = excluded.period_end, value_numeric = excluded.value_numeric
-      `;
+      `
     }
 
-    const status = result.warnings.length ? 'partial' : 'succeeded';
+    const status = result.warnings.length ? 'partial' : 'succeeded'
     await sql`
       update app_private.observability_collection_runs
       set status = ${status}, finished_at = now(), metrics_written = ${result.metrics.length},
           records_seen = ${result.metrics.length}, error_code = case when ${result.warnings.length > 0} then 'partial_provider_data' else null end,
           error_summary = ${result.warnings.length ? result.warnings.join(', ').slice(0, 500) : null}
       where id = ${runId}
-    `;
-    await sql`update app_private.observability_sources set last_success_at = now(), last_attempt_at = now(), last_error_code = null, last_error_at = null where id = ${sourceId}`;
+    `
+    await sql`update app_private.observability_sources set last_success_at = now(), last_attempt_at = now(), last_error_code = null, last_error_at = null where id = ${sourceId}`
     return json({
       status,
       repository: repo,
       metrics_written: result.metrics.length,
       warnings: result.warnings,
-    });
+    })
   } catch (error) {
-    const code = error instanceof Error ? error.message : 'collector_failed';
+    const code = error instanceof Error ? error.message : 'collector_failed'
     if (runId) {
       await sql`
         update app_private.observability_collection_runs
         set status = 'failed', finished_at = now(), error_code = ${code.slice(0, 100)}, error_summary = 'Collection failed; inspect function logs using request id.'
         where id = ${runId}
-      `.catch(() => undefined);
+      `.catch(() => undefined)
     }
     if (sourceId) {
       await sql`
         update app_private.observability_sources set status = 'degraded', last_attempt_at = now(), last_error_code = ${code.slice(0, 100)}, last_error_at = now()
         where id = ${sourceId}
-      `.catch(() => undefined);
+      `.catch(() => undefined)
     }
-    return json({ error: code }, 502);
+    return json({ error: code }, 502)
   } finally {
-    await sql.end({ timeout: 2 });
+    await sql.end({ timeout: 2 })
   }
-});
+})
