@@ -35,6 +35,9 @@ begin
 end;
 $function$;
 
+revoke all on function app_private.sync_gmail_classification_status()
+  from public, anon, authenticated, service_role;
+
 drop trigger if exists gmail_classification_status_sync
   on app_private.gmail_message_classifications;
 
