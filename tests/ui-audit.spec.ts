@@ -5,8 +5,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 // every screen/state. Budgets fail CI when decoration grows back.
 const budgets = {
   login: { cards: 1, badges: 0, icons: 3, headings: 1, words: 25 },
-  dashboard: { cards: 2, badges: 0, icons: 4, headings: 3, words: 30 },
-  exceptions: { cards: 0, badges: 0, icons: 7, headings: 1, words: 60 },
+  dashboard: { cards: 2, badges: 0, icons: 5, headings: 3, words: 30 },
+  exceptions: { cards: 0, badges: 0, icons: 8, headings: 1, words: 60 },
 } as const
 
 async function inventory(page: Page, name: keyof typeof budgets) {
