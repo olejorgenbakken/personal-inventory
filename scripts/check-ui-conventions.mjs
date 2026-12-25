@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
-import { console } from 'node:console'
+import { error, log } from 'node:console'
 import process from 'node:process'
 import { join } from 'node:path'
 
@@ -51,9 +51,9 @@ for (const file of files) {
 }
 
 if (violations.length > 0) {
-  console.error('UI convention checks failed:')
-  for (const violation of violations) console.error(`- ${violation}`)
+  error('UI convention checks failed:')
+  for (const violation of violations) error(`- ${violation}`)
   process.exitCode = 1
 } else {
-  console.log(`UI convention checks passed (${files.length} source files).`)
+  log(`UI convention checks passed (${files.length} source files).`)
 }
