@@ -131,6 +131,17 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
   await expect(page.getByText('Konkurrenter')).toHaveCount(0)
   await page.getByRole('button', { name: 'Se unntak' }).click()
   await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }))
+    expect(dimensions.content, `exceptions horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+    await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
+    await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
+    await expect(page.locator('[class~="uppercase"]')).toHaveCount(0)
+  }
   await expectMinimumTargetSize(page)
   await expectNoAxeViolations(page)
   await page.getByRole('button', { name: /Bookingbekreftelse/ }).click()
