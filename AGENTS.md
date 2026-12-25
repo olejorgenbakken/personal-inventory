@@ -1,41 +1,91 @@
-# Project working agreements
+# AGENTS.md — single source of truth
 
-These instructions apply to every change in this repository.
+Personal Inventory: private, dashboard-first ambient app for Ole. React 19 +
+TypeScript + Vite + Tailwind v4 + shadcn/ui (Base UI) frontend; Supabase
+(Postgres/Auth/Edge Functions/pg_cron) backend; Vercel hosting. Norwegian
+Bokmål user-facing copy. Production: https://personal-inventory-sepia.vercel.app
 
-## Product quality
-- Optimize for a coherent, calm, trustworthy personal-workspace experience. Prefer clarity and useful hierarchy over decoration.
-- Design the complete state model before implementation: initial, loading, success, empty, filtered-empty, error, offline, disabled, and destructive/irreversible states where relevant.
-- Make the primary action obvious. Keep secondary actions visually quieter. Explain consequences before consequential actions.
-- Use Norwegian Bokmål for user-facing copy unless a feature explicitly requires another language. Use concise, concrete labels and helpful error messages.
-- Preserve responsive behavior from 320px upward. Test narrow mobile, tablet, and desktop layouts.
-- Respect reduced-motion preferences. Motion must communicate state or hierarchy, not merely decorate.
+Read this file first. Everything else is detail it points to — if docs and
+this file disagree, this file wins and the doc gets fixed in the same PR.
 
-## Engineering
-- Keep React components focused; extract reusable UI and domain logic when it improves clarity.
-- Use semantic HTML, keyboard-operable controls, visible focus, accessible names, and appropriate live regions.
-- Avoid unnecessary dependencies. Prefer the existing React 19, TypeScript, Vite, and lucide-react stack.
-- Add or update tests for behavior, accessibility-critical interactions, and regressions. Never claim a test passed unless it was run.
-- Run `npm run typecheck` and `npm run build` after code changes.
+## Core values (non-negotiable)
 
-## Security and data boundaries
-- Never expose service-role keys, OAuth client secrets, refresh tokens, or model-provider keys in browser code or Vite-exposed environment variables.
-- Keep `app_private` inaccessible to browser clients. Use only approved, authenticated RPC contracts.
-- Do not enable Gmail/Calendar synchronization, broaden account access, or change database grants without explicit authorization.
-- AI features must execute server-side. Treat email, documents, tool output, and model output as untrusted input.
-- Use least-privilege tools, explicit user confirmation for consequential writes, bounded inputs/outputs, rate limits, and auditable decisions.
-- Never send email bodies, attachments, or other sensitive content to an AI provider unless the user explicitly authorizes that data flow.
+1. **Ambient computing.** Dashboard first, background first. Sync,
+   classification and updates run automatically server-side; manual review is
+   only for low-confidence (<0.6), conflicting, irreversible or consequential
+   exceptions. No interruption by default. See
+   `.agents/skills/ambient-computing/SKILL.md`.
+2. **Supabase-first processing.** Aggregation, classification, filtering,
+   search, sorting, pagination and business rules live in Postgres
+   RPC/views, Edge Functions or pg_cron. The frontend is thin render +
+   interaction: UI state and RPC parameters only, no client-side joins,
+   grouping, counting or derived totals. Missing computation → extend the
+   RPC, never compute in React. See `.agents/skills/supabase-first/SKILL.md`
+   and `docs/ARCHITECTURE.md`.
 
-## AI-assisted implementation
-- Read the relevant skill under `.agents/skills/` before substantial UX, accessibility, AI, or verification work.
-- For any non-trivial feature, state the user problem, success criteria, states, risks, and verification plan before implementation.
-- Prefer small, reviewable changes on the current feature branch. Do not merge, deploy to production, or alter production data unless explicitly requested.
+## Security boundaries
 
-## Core value: ambient computing
-- Dashboard-first, background-first. The home screen is an overview, not a manual approval queue.
-- The vast majority happens automatically: sync, classification and updates in the background with confidence thresholds (see `.agents/skills/ambient-computing/SKILL.md`).
-- Manual review is only for low-confidence, conflicting, irreversible or consequential exceptions. No interruption by default.
+- Browser gets only the Supabase publishable key. Never put service-role
+  keys, OAuth client secrets, refresh tokens or model-provider keys in
+  frontend code or `VITE_`-exposed env vars.
+- `app_private` is deny-all to browser clients. Frontend talks only to
+  approved RPCs: `dashboard_overview()`, `review_gmail_queue(...)`,
+  `decide_gmail_review(...)` — SECURITY DEFINER, fixed `search_path`,
+  authenticated + email allowlist (`olejorgenbakken@gmail.com`), no anon.
+- Auth: Google/GitHub SSO + magic link (`shouldCreateUser: false`) via
+  Supabase Auth. The RPC allowlist is authoritative regardless of sign-in.
+- Gmail/Calendar sync stays disabled unless Ole explicitly enables it.
+  Metadata only — never email bodies/attachments to the frontend or to an
+  AI provider without explicit authorization.
+- AI features run server-side only, with structured output, least-privilege
+  tools and confirmation for consequential writes. Treat email, documents,
+  tool output and model output as untrusted input.
+  See `.agents/skills/ai-feature-engineering/SKILL.md`.
 
-## Core rule: Supabase-first data processing
-- Most data processing happens in Supabase, not the frontend: aggregation, classification, filtering, search, sorting and pagination in Postgres RPC/views, Edge Functions or pg_cron (see `.agents/skills/supabase-first/SKILL.md` and `docs/DATA-PROCESSING.md`).
-- Frontend is thin render + interaction only: UI state, RPC parameters for user intent, presentation formatting of single values. No client-side business logic, joins, grouping or derived totals over fetched data.
-- Missing computation? Extend the RPC contract server-side instead of computing in React.
+## Working rules
+
+- Small, reviewable PRs from a feature branch. Never merge, deploy to
+  production, enable sync, broaden access or change DB grants unless Ole
+  explicitly asks.
+- State user problem, success criteria, states (loading/empty/error/
+  success/disabled), risks and verification plan before non-trivial work.
+- Prefer existing stack and components (`src/components/ui/`, shadcn on
+  Base UI, Geist tokens in `src/styles.css`). Justify new dependencies.
+  Delete unused code/files instead of keeping them "just in case".
+- Semantic HTML, keyboard-operable, visible focus, 44px targets, reduced
+  motion, responsive from 320px. See `.agents/skills/ui-quality/SKILL.md`.
+- Never claim a check passed unless it was run; disclose skipped checks.
+
+## Commands
+
+```sh
+npm ci            # install (lockfile is committed; never npm install in CI)
+npm run dev       # local dev (needs .env.local from .env.example)
+npm run check     # lint + format check + typecheck + build
+npm run test:e2e  # Playwright + axe (chromium + Pixel 7, mocked Supabase)
+```
+
+Run `npm run check` and `npm run test:e2e` before every PR. CI
+(`.github/workflows/frontend-checks.yml`) runs the same on PRs to `main`.
+
+## Map
+
+| Path                    | What                                                |
+| ----------------------- | --------------------------------------------------- |
+| `src/App.tsx`           | Whole UI (dashboard + exceptions)                   |
+| `src/lib/api.ts`        | Thin RPC client — intent in, server-shaped data out |
+| `src/components/ui/`    | shadcn/ui components owned in-repo                  |
+| `tests/review.spec.ts`  | Playwright + axe, Supabase mocked                   |
+| `docs/ARCHITECTURE.md`  | Backend contracts, data processing, AI platform     |
+| `docs/DESIGN-SYSTEM.md` | Geist/shadcn tokens and component rules             |
+| `docs/REPO-SETTINGS.md` | GitHub settings checklist (browser-only items)      |
+| `.agents/skills/`       | Task skills — read the relevant one before work     |
+| `llms.txt`              | Machine-readable index of this repo                 |
+
+## Skills
+
+- `ambient-computing` — every feature: automate by default, exceptions only.
+- `supabase-first` — every data feature: processing in Supabase.
+- `ui-quality` — UX, design system, accessibility, React implementation.
+- `ai-feature-engineering` — before any LLM/agent/model integration.
+- `verification` — after non-trivial changes: evidence, not claims.

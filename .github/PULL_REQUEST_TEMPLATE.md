@@ -1,19 +1,16 @@
-## User problem
-What user need does this change address?
+## What / why
 
-## Experience
-- [ ] Primary action and information hierarchy are clear.
-- [ ] Loading, empty, error, success, and disabled states are handled.
-- [ ] Responsive behavior checked (mobile and desktop).
-- [ ] Norwegian microcopy reviewed.
+<!-- User problem and change, 2-3 lines. Link issue if any. -->
 
-## Quality
-- [ ] Keyboard navigation and visible focus checked.
-- [ ] Accessible labels and semantic structure checked.
-- [ ] Typecheck and production build pass.
-- [ ] Tests added or updated; skipped checks disclosed.
-- [ ] No secrets or sensitive data exposed.
-- [ ] Security and data-access boundaries preserved.
+## Verification
 
-## Evidence
-List commands, screenshots, test results, and known limitations.
+- [ ] `npm run check` passes (lint, format, typecheck, build)
+- [ ] `npm run test:e2e` passes (Playwright + axe), or skipped: why
+- [ ] States handled: loading / empty / error / success / disabled
+- [ ] No secrets exposed; Supabase RPC/allowlist boundaries preserved
+- [ ] Ambient + Supabase-first: nothing manual or client-computed that
+      belongs in the background / in Supabase
+
+## Notes
+
+<!-- Screenshots, risks, follow-ups, known limitations. -->

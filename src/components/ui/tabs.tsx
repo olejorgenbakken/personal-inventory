@@ -5,7 +5,16 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof BaseTabs.Root
   return <BaseTabs.Root data-slot="tabs" className={cn('flex flex-col gap-2', className)} {...props} />
 }
 function TabsList({ className, ...props }: React.ComponentProps<typeof BaseTabs.List>) {
-  return <BaseTabs.List data-slot="tabs-list" className={cn('inline-flex min-h-11 w-fit items-center gap-1 overflow-x-auto rounded-md bg-muted p-1 text-muted-foreground', className)} {...props} />
+  return (
+    <BaseTabs.List
+      data-slot="tabs-list"
+      className={cn(
+        'inline-flex min-h-11 w-fit items-center gap-1 overflow-x-auto rounded-md bg-muted p-1 text-muted-foreground',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 function TabsTrigger({ className, ...props }: React.ComponentProps<typeof BaseTabs.Tab>) {
   return (
