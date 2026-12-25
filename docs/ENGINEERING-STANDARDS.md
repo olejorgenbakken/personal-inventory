@@ -76,6 +76,10 @@ These standards are enforced where practical by CI and otherwise form the review
 
 ## Database enforcement status
 
+- A local Supabase CLI v3 / PostgreSQL 17 / pgTAP workflow now runs an isolated RLS security-contract fixture in CI (`.github/workflows/database-checks.yml`). It tests owner isolation, insert/update `WITH CHECK`, rejected ownership transfer, explicit role grants and anonymous denial.
+- The local test config intentionally disables migration replay. The repository currently has only 2 migration files while the linked database records 49 applied migrations. Therefore the CI fixture validates PostgreSQL/Supabase RLS behavior, but does **not** yet prove that every live application table, view, RPC or migration is represented or secure. Do not claim full application-schema coverage until the migration history has been reconciled and replay tests pass.
+- Database changes must run the pgTAP workflow. Schema-specific regression tests must be added as the full migration baseline is restored.
+
 - Database rules are mandatory review requirements in `docs/DATABASE-STANDARDS.md`.
 - Current CI runs frontend lint/format/type/build, production dependency audit, secret scanning, Playwright and axe-backed accessibility checks.
 - A Supabase local database test harness and pgTAP CI job are not yet configured in this repository. Do not describe database rules as CI-enforced until that harness is added and passing. Any database schema or RLS change must still be tested against the intended local/branch database before merge.
