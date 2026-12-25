@@ -34,3 +34,8 @@ These instructions apply to every change in this repository.
 - Dashboard-first, background-first. The home screen is an overview, not a manual approval queue.
 - The vast majority happens automatically: sync, classification and updates in the background with confidence thresholds (see `.agents/skills/ambient-computing/SKILL.md`).
 - Manual review is only for low-confidence, conflicting, irreversible or consequential exceptions. No interruption by default.
+
+## Core rule: Supabase-first data processing
+- Most data processing happens in Supabase, not the frontend: aggregation, classification, filtering, search, sorting and pagination in Postgres RPC/views, Edge Functions or pg_cron (see `.agents/skills/supabase-first/SKILL.md` and `docs/DATA-PROCESSING.md`).
+- Frontend is thin render + interaction only: UI state, RPC parameters for user intent, presentation formatting of single values. No client-side business logic, joins, grouping or derived totals over fetched data.
+- Missing computation? Extend the RPC contract server-side instead of computing in React.

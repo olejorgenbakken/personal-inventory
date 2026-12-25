@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { AlertCircle, Check, Clock3, Inbox, LayoutDashboard, Loader2, LogOut, Mail, RefreshCw, Search, ShieldCheck, X } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from './types'
+import { QUEUE_PAGE_SIZE, decideReview, fetchDashboardOverview, fetchReviewQueue } from './lib/api'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -44,6 +45,8 @@ export default function App() {
   const [items, setItems] = useState<ReviewItem[]>([])
   const [filter, setFilter] = useState<Filter>('pending')
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [page, setPage] = useState(0)
   const [loading, setLoading] = useState(false)
   const [apiReady, setApiReady] = useState(false)
   const [apiMessage, setApiMessage] = useState('')
@@ -61,12 +64,11 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  useEffect(() => { const t = setTimeout(() => { setDebouncedSearch(search.trim()); setPage(0) }, 300); return () => clearTimeout(t) }, [search])
   const loadQueue = useCallback(async () => {
     if (!supabase || !session) return
     setLoading(true)
-    const { data, error: rpcError } = await supabase.rpc('review_gmail_queue', {
-      p_status: filter, p_search: search.trim() || null, p_limit: 50, p_offset: 0,
-    })
+    const { data, error: rpcError } = await fetchReviewQueue(filter, debouncedSearch, page)
     if (rpcError) {
       setApiReady(false)
       setApiMessage('Review-API-et er ikke klart. Ingen direkte tilgang til private tabeller blir forsøkt. ' + rpcError.message)
@@ -75,14 +77,14 @@ export default function App() {
       setApiReady(true); setApiMessage(''); setItems((data ?? []) as ReviewItem[])
     }
     setLoading(false)
-  }, [filter, search, session])
+  }, [filter, debouncedSearch, page, session])
 
   useEffect(() => { void loadQueue() }, [loadQueue])
   useEffect(() => {
     if (!supabase || !session) return
-    void supabase.rpc('dashboard_overview').then(({ data, error: rpcError }) => {
+    void fetchDashboardOverview().then(({ overview: data, error: rpcError }) => {
       if (rpcError) { setOverview(null); setOverviewMessage('Oversikts-API-et er ikke aktivert ennå. Bakgrunnsdata vises når dashboard_overview er på plass.') }
-      else { setOverview((Array.isArray(data) ? data[0] : data) as DashboardOverview); setOverviewMessage('') }
+      else { setOverview(data); setOverviewMessage('') }
     })
   }, [session])
 
@@ -108,10 +110,7 @@ export default function App() {
   async function decide(decision: ReviewStatus) {
     if (!supabase || !selected) return
     setError('')
-    const { error: rpcError } = await supabase.rpc('decide_gmail_review', {
-      p_inbox_id: selected.inbox_id, p_decision: decision,
-      p_approved_type: decision === 'approved' ? kind : null, p_note: note.trim() || null,
-    })
+    const { error: rpcError } = await decideReview(selected.inbox_id, decision, kind, note.trim())
     if (rpcError) { setError(rpcError.message); return }
     setSelected(null); setNote(''); await loadQueue()
   }
@@ -220,13 +219,13 @@ export default function App() {
             <span className="flex items-center gap-1.5 text-xs font-medium text-success"><ShieldCheck aria-hidden="true" className="size-3.5" /> Kun metadata · Ingen e-postinnhold eller vedlegg</span>
           </div>
           <Card className="min-w-24 px-4 py-3 shadow-none">
-            <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Viste treff</span>
-            <strong className="font-mono text-2xl font-semibold">{items.length}</strong>
+            <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Side</span>
+            <strong className="font-mono text-2xl font-semibold">{page + 1}</strong>
           </Card>
         </section>
 
         <section className="flex flex-col-reverse gap-3 border-b pb-3 lg:flex-row lg:items-center lg:justify-between">
-          <Tabs value={filter} onValueChange={value => setFilter(value as Filter)}>
+          <Tabs value={filter} onValueChange={value => { setFilter(value as Filter); setPage(0) }}>
             <TabsList aria-label="Filtrer køen">
               {(Object.keys(filterLabels) as Filter[]).map(f => (
                 <TabsTrigger key={f} value={f}>{filterLabels[f]}</TabsTrigger>
@@ -281,6 +280,13 @@ export default function App() {
               </button>
             ))}
           </section>
+        )}
+        {apiReady && (
+          <nav aria-label="Sider" className="mt-4 flex items-center justify-between">
+            <Button variant="outline" disabled={page === 0 || loading} onClick={() => setPage(p => p - 1)}>Forrige</Button>
+            <span className="text-xs text-muted-foreground">Side {page + 1}</span>
+            <Button variant="outline" disabled={items.length < QUEUE_PAGE_SIZE || loading} onClick={() => setPage(p => p + 1)}>Neste</Button>
+          </nav>
         )}
 
         </>)}
