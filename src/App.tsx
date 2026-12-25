@@ -86,7 +86,18 @@ export default function App() {
   const [selected, setSelected] = useState<ReviewItem | null>(null)
   const [kind, setKind] = useState<ApprovedType>('travel')
   const [note, setNote] = useState('')
-  const [view, setView] = useState<'dashboard' | 'exceptions'>('dashboard')
+  const [view, setView] = useState<'dashboard' | 'exceptions'>(
+    window.location.pathname === '/unntak' ? 'exceptions' : 'dashboard',
+  )
+  useEffect(() => {
+    const onPop = () => setView(window.location.pathname === '/unntak' ? 'exceptions' : 'dashboard')
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const navigate = (v: 'dashboard' | 'exceptions') => {
+    window.history.pushState(null, '', v === 'exceptions' ? '/unntak' : '/')
+    setView(v)
+  }
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
   const [overviewMessage, setOverviewMessage] = useState('')
 
@@ -302,11 +313,14 @@ export default function App() {
               ['exceptions', 'Unntak', Inbox],
             ] as const
           ).map(([v, label, Icon]) => (
-            <button
+            <a
               key={v}
-              type="button"
               aria-current={view === v ? 'page' : undefined}
-              onClick={() => setView(v)}
+              href={v === 'exceptions' ? '/unntak' : '/'}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(v)
+              }}
               className={cn(
                 'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:justify-start md:gap-2.5 md:px-3',
                 view === v ? 'bg-accent-soft text-accent-text' : 'text-muted-foreground hover:bg-card',
@@ -314,7 +328,7 @@ export default function App() {
             >
               <Icon aria-hidden="true" className="size-4" /> {label}
               {v === 'exceptions' && overview?.exceptions ? ` (${overview.exceptions})` : ''}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="mt-auto hidden md:block">
@@ -400,7 +414,7 @@ export default function App() {
                     ? `${overview.exceptions} unntak venter på en beslutning.`
                     : 'Ingenting krever deg akkurat nå.'}
                 </p>
-                <Button className="mt-3" variant="outline" onClick={() => setView('exceptions')}>
+                <Button className="mt-3" variant="outline" onClick={() => navigate('exceptions')}>
                   Se unntak
                 </Button>
               </Card>
