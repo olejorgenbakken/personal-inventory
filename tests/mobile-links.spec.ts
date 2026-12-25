@@ -86,14 +86,14 @@ test('exception page obeys strict mobile, width, target-size and link rules', as
   await page.goto('/')
 
   const navigation = page.getByRole('navigation', { name: 'Hovedmeny' })
-  await expect(navigation.getByRole('link', { name: 'Oversikt' })).toHaveAttribute('href', '#dashboard')
-  await expect(navigation.getByRole('link', { name: 'Unntak' })).toHaveAttribute('href', '#exceptions')
-  await expect(page.getByRole('link', { name: 'Se unntak' })).toHaveAttribute('href', '#exceptions')
+  await expect(navigation.getByRole('link', { name: 'Oversikt' })).toHaveAttribute('href', '/')
+  await expect(navigation.getByRole('link', { name: 'Unntak' })).toHaveAttribute('href', '/unntak')
+  await expect(page.getByRole('link', { name: 'Se unntak' })).toHaveAttribute('href', '/unntak')
 
   for (const width of [320, 360, 390, 430, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 })
     await navigation.getByRole('link', { name: 'Unntak' }).click()
-    await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Unntak', exact: true })).toBeVisible()
 
     if (width >= 1024) {
       await expect(page.getByRole('tablist', { name: 'Filtrer køen' })).toBeVisible()
@@ -125,7 +125,7 @@ test('exception page obeys strict mobile, width, target-size and link rules', as
   await page.goBack()
   await expect(page.getByRole('heading', { name: 'Oversikt' })).toBeVisible()
   await page.goForward()
-  await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Unntak', exact: true })).toBeVisible()
 
   const invalidLinks = await page.locator('a:visible').evaluateAll((links) =>
     links

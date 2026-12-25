@@ -5,5 +5,11 @@
       "*": false,
       "main": true
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/unntak",
+      "destination": "/index.html"
+    }
+  ]
 }

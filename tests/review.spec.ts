@@ -32,7 +32,7 @@ test('login screen is accessible and sends magic link', async ({ page }) => {
     route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
   )
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Alt ditt, samlet.' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Logg inn', exact: true })).toBeVisible()
   await expect(page.locator('h1')).toHaveCount(1)
   await expectNoAxeViolations(page)
   await page.getByLabel('E-postadresse').fill('ole@example.no')
@@ -46,7 +46,7 @@ test('login screen reflows without horizontal overflow on narrow phones', async 
   for (const width of [320, 360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Alt ditt, samlet.' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Logg inn', exact: true })).toBeVisible()
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
@@ -130,7 +130,7 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
   await expect(page.getByText('Konkurranser')).toBeVisible()
   await expect(page.getByText('Konkurrenter')).toHaveCount(0)
   await page.getByRole('link', { name: 'Se unntak' }).click()
-  await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Unntak', exact: true })).toBeVisible()
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 })
     const dimensions = await page.evaluate(() => ({
@@ -212,7 +212,7 @@ test('all authenticated screens reflow and remain accessible on mobile', async (
 
     // Exceptions list and its filtering/search controls
     await page.getByRole('link', { name: 'Unntak', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Unntak', exact: true })).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
     await expectNoHorizontalOverflow(page, width)
