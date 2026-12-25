@@ -51,7 +51,10 @@ test('login screen reflows without horizontal overflow on narrow phones', async 
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }))
-    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+    expect(
+    dimensions.content,
+    `horizontal overflow at ${width}px`,
+  ).toBeLessThanOrEqual(dimensions.viewport)
     await expectNoAxeViolations(page)
   }
 })
@@ -117,7 +120,9 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
       ],
     }),
   )
-  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) => route.fulfill({ json: decided ? [] : [item] }))
+  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) =>
+    route.fulfill({ json: decided ? [] : [item] }),
+  )
   await page.route('**/rest/v1/rpc/decide_gmail_review**', (route) => {
     decided = true
     return route.fulfill({ json: [{ ...item, decision: 'approved', approved_type: 'travel' }] })
@@ -131,6 +136,20 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
   await expect(page.getByText('Konkurrenter')).toHaveCount(0)
   await page.getByRole('button', { name: 'Se unntak' }).click()
   await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }))
+    expect(
+      dimensions.content,
+      `exceptions horizontal overflow at ${width}px`,
+    ).toBeLessThanOrEqual(dimensions.viewport)
+    await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
+    await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
+    await expect(page.locator('[class~="uppercase"]')).toHaveCount(0)
+  }
   await expectMinimumTargetSize(page)
   await expectNoAxeViolations(page)
   await page.getByRole('button', { name: /Bookingbekreftelse/ }).click()
@@ -139,3 +158,91 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
   await page.getByRole('button', { name: 'Godkjenn' }).click()
   await expect(page.getByText('Ingen treff')).toBeVisible()
 })
+
+test('all authenticated screens reflow and remain accessible on mobile', async ({ page }) => {
+  const item = {
+    inbox_id: '00000000-0000-4000-8000-000000000001',
+    sender: 'fly@example.no',
+    subject: 'Bookingbekreftelse med et langt emne som skal brytes riktig på små skjermer',
+    received_at: '2026-12-20T10:00:00Z',
+    classification: 'travel',
+    confidence: 0.9,
+    rationale: 'Booking',
+    decision: null,
+    approved_type: null,
+  }
+
+  await page.addInitScript(() => {
+    const exp = Math.floor(Date.now() / 1000) + 3600
+    localStorage.setItem(
+      'sb-example-auth-token',
+      JSON.stringify({
+        access_token: 'test',
+        refresh_token: 'test',
+        expires_at: exp,
+        expires_in: 3600,
+        token_type: 'bearer',
+        user: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' },
+      }),
+    )
+  })
+  await page.route('**/auth/v1/user**', (route) =>
+    route.fulfill({
+      json: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' },
+    }),
+  )
+  await page.route('**/rest/v1/rpc/dashboard_overview**', (route) =>
+    route.fulfill({
+      json: [
+        {
+          accounts: 383,
+          subscriptions: 108,
+          games: 152,
+          streaming: 26,
+          competitions: 79,
+          exceptions: 1,
+          recent_activity: [{ label: 'Gmail klassifisert', at: '2026-12-24T10:00:00Z' }],
+        },
+      ],
+    }),
+  )
+  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) =>
+    route.fulfill({ json: [item] }),
+  )
+
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+
+    // Dashboard
+    await expect(page.getByRole('heading', { name: 'Oversikt' })).toBeVisible()
+    await expectNoHorizontalOverflow(page, width)
+    await expectMinimumTargetSize(page)
+    await expectNoAxeViolations(page)
+
+    // Exceptions list and its filtering/search controls
+    await page.getByRole('button', { name: 'Unntak', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
+    await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
+    await expectNoHorizontalOverflow(page, width)
+    await expectMinimumTargetSize(page)
+    await expectNoAxeViolations(page)
+
+    // Review dialog
+    await page.getByRole('button', { name: /Bookingbekreftelse/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Vurder e-post' })).toBeVisible()
+    await expectNoHorizontalOverflow(page, width)
+    await expectMinimumTargetSize(page)
+    await expectNoAxeViolations(page)
+    await page.getByRole('button', { name: 'Lukk' }).click()
+  }
+})
+
+async function expectNoHorizontalOverflow(page: Page, width: number) {
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }))
+  expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+}
