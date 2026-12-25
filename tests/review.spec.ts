@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 async function expectNoAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa']).analyze()
+  const results = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   expect(results.violations).toEqual([])
 }
 
@@ -18,6 +18,20 @@ test('login screen is accessible and sends magic link', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Innloggingslenke sendt')
   await expect(page.getByRole('button', { name: 'Fortsett med Google' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Fortsett med GitHub' })).toBeVisible()
+})
+
+test('login screen reflows without horizontal overflow on narrow phones', async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Alt ditt, samlet.' })).toBeVisible()
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }))
+    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+    await expectNoAxeViolations(page)
+  }
 })
 
 test('SSO buttons start Supabase OAuth for google and github', async ({ page }) => {
