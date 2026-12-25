@@ -32,6 +32,10 @@ const forbiddenPatterns = [
     message: 'Left-align text, keep tracking tight or normal, and never use leading-none (descenders clip).',
   },
   {
+    pattern: /\b(?:p|m|gap|space-x|space-y)-\[[^\]]+\]/g,
+    message: 'Spacing comes from the scale only; no arbitrary padding/margin/gap values.',
+  },
+  {
     pattern: /\bstyle\s*=/g,
     message: 'Avoid inline styles; use shared components and design tokens.',
   },

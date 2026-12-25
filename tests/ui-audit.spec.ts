@@ -4,9 +4,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 // Subtraction audit: screenshots + element inventory + clutter budgets for
 // every screen/state. Budgets fail CI when decoration grows back.
 const budgets = {
-  login: { cards: 1, badges: 0, icons: 3, headings: 1 },
-  dashboard: { cards: 2, badges: 0, icons: 4, headings: 3 },
-  exceptions: { cards: 0, badges: 0, icons: 7, headings: 1 },
+  login: { cards: 1, badges: 0, icons: 3, headings: 1, words: 25 },
+  dashboard: { cards: 2, badges: 0, icons: 4, headings: 3, words: 30 },
+  exceptions: { cards: 0, badges: 0, icons: 7, headings: 1, words: 60 },
 } as const
 
 async function inventory(page: Page, name: keyof typeof budgets) {
@@ -15,6 +15,7 @@ async function inventory(page: Page, name: keyof typeof budgets) {
     badges: document.querySelectorAll('[data-slot="badge"]').length,
     icons: document.querySelectorAll('svg').length,
     headings: document.querySelectorAll('h1,h2,h3').length,
+    words: (document.body.innerText.match(/\S+/g) ?? []).length,
   }))
   await mkdir('test-results/ui-audit', { recursive: true })
   await page.screenshot({ path: `test-results/ui-audit/${name}.png`, fullPage: true })
