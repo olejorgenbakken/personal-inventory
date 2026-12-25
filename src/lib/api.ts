@@ -1,0 +1,25 @@
+import { supabase } from './supabase'
+import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from '../types'
+
+// Thin RPC client only. All aggregation, classification, filtering, search,
+// sorting and pagination happen in Supabase (see docs/DATA-PROCESSING.md).
+// The frontend passes user intent as parameters and renders what returns.
+export const QUEUE_PAGE_SIZE = 50
+
+export async function fetchReviewQueue(filter: string, search: string, page: number) {
+  return supabase!.rpc('review_gmail_queue', {
+    p_status: filter, p_search: search || null,
+    p_limit: QUEUE_PAGE_SIZE, p_offset: page * QUEUE_PAGE_SIZE,
+  })
+}
+export async function fetchDashboardOverview() {
+  const { data, error } = await supabase!.rpc('dashboard_overview')
+  return { overview: (Array.isArray(data) ? data[0] : data) as DashboardOverview | null, error }
+}
+export async function decideReview(inboxId: string, decision: ReviewStatus, kind: ApprovedType, note: string) {
+  return supabase!.rpc('decide_gmail_review', {
+    p_inbox_id: inboxId, p_decision: decision,
+    p_approved_type: decision === 'approved' ? kind : null, p_note: note || null,
+  })
+}
+export type { ReviewItem }
