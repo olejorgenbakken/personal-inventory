@@ -327,7 +327,6 @@ export default function App() {
               )}
             >
               <Icon aria-hidden="true" className="size-4" /> {label}
-              {v === 'exceptions' && overview?.exceptions ? ` (${overview.exceptions})` : ''}
             </a>
           ))}
         </nav>
@@ -342,7 +341,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-5 sm:py-8 md:px-[clamp(20px,5vw,72px)] md:py-10">
+      <main className="mx-auto w-full min-w-0 max-w-[960px] px-4 py-6 sm:px-5 sm:py-8 md:px-6 md:py-10">
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
@@ -414,9 +413,16 @@ export default function App() {
                     ? `${overview.exceptions} unntak venter på en beslutning.`
                     : 'Ingenting krever deg akkurat nå.'}
                 </p>
-                <Button className="mt-3" variant="outline" onClick={() => navigate('exceptions')}>
+                <a
+                  href="/unntak"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    navigate('exceptions')
+                  }}
+                  className="mt-3 inline-flex min-h-11 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   Se unntak
-                </Button>
+                </a>
               </Card>
             </div>
           </section>

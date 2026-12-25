@@ -129,7 +129,7 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
   await expect(page.getByText('383')).toBeVisible()
   await expect(page.getByText('Konkurranser')).toBeVisible()
   await expect(page.getByText('Konkurrenter')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Se unntak' }).click()
+  await page.getByRole('link', { name: 'Se unntak' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Unntak', exact: true })).toBeVisible()
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 })
@@ -211,7 +211,7 @@ test('all authenticated screens reflow and remain accessible on mobile', async (
     await expectNoAxeViolations(page)
 
     // Exceptions list and its filtering/search controls
-    await page.getByRole('link', { name: 'Unntak (1)', exact: true }).click()
+    await page.getByRole('link', { name: 'Unntak', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Unntak', exact: true })).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()

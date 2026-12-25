@@ -20,6 +20,27 @@ react-quality skills. Visual foundations: `docs/DESIGN-SYSTEM.md`.
 - Never imply success before the server confirms. Distinguish source data,
   system classification and AI suggestions; show evidence/uncertainty.
 
+## Deslop
+
+- Delete text the user doesn't need to act. No eyebrow labels, all-caps
+  kickers, zero-padded numbering, or separator-joined words (`a · b`);
+  use layout instead. Show each fact once per page.
+- Delete counts, timestamps and KPI tiles the user cannot act on. A badge
+  is only for an exception that must be noticed, never plain metadata.
+- Fewest borders possible, never nested, never a colored left border.
+  Color only for meaning; hierarchy from type size and weight first.
+  No gradients, glows, pulsing dots, sparkle or emoji icons.
+- One filled primary button per view. Full row clickable where a row
+  leads somewhere, with a cue visible before hover. Never nest modals.
+- No layout shift: reserve space for loading, hover and selected states.
+  One skeleton matching the final layout; never chain skeletons or flash
+  an empty state while loading.
+- Tabs, search and filters live in the URL so views are shareable and
+  survive refresh. Summary first; cap long lists with "Vis flere".
+- Monospace only for literal machine text (code, IDs). Show a brand's
+  logo instead of its name where a logo is available.
+- Critique the finished screen, then delete more before shipping.
+
 ## Design system
 
 - shadcn/ui components owned in `src/components/ui/` on Base UI primitives,
