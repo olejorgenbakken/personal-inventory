@@ -22,7 +22,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof BaseTa
       data-slot="tabs-trigger"
       className={cn(
         'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-sm px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
-        'data-[active]:bg-card data-[active]:text-foreground data-[active]:shadow-sm',
+        'data-[active]:bg-card data-[active]:text-foreground',
         className,
       )}
       {...props}
