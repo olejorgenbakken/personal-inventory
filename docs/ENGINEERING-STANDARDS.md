@@ -1,6 +1,6 @@
 # Engineering standards
 
-These standards are enforced where practical by CI and otherwise form the review contract. See [AGENTS.md](../AGENTS.md) for the authoritative policy.
+These standards are enforced where practical by CI and otherwise form the review contract. See [AGENTS.md](../AGENTS.md) for the authoritative policy. Detailed domain rules live in [Frontend standards](FRONTEND-STANDARDS.md) and [Database standards](DATABASE-STANDARDS.md).
 
 ## Quality gates
 - Every pull request must pass lint, formatting, TypeScript, production build, end-to-end and accessibility checks.
@@ -41,7 +41,10 @@ These standards are enforced where practical by CI and otherwise form the review
 - Start at 320 CSS px. Validate 320, 360, 390, 768 and 1280 px viewports.
 - Use content-first breakpoints, fluid containers and responsive grids. No fixed desktop canvas on mobile.
 - Avoid horizontal scrolling except for explicitly labelled, keyboard-accessible data regions.
-- Minimum interactive target: 44×44 CSS px; provide spacing between adjacent controls.
+- Minimum interactive target: 44×44 CSS px; provide spacing between adjacent controls. Test all visible buttons, links and form controls on every authenticated mobile state.
+- Navigation and destinations must be real `<a href>` links with a non-empty, meaningful destination. Use `<button>` only for in-place actions; never simulate links with buttons or `role="link"` on non-anchor elements. Reject empty, `#`-only and `javascript:` hrefs.
+- Authenticated content columns must remain readable and bounded on wide screens (maximum 960 CSS px for primary content); use fluid mobile gutters and never compensate for a wide desktop canvas with horizontal scrolling.
+- Test 320, 360, 390, 430, 768 and 1280 CSS px with realistic long and unbroken content. Assert document width equals viewport width and verify link destinations and browser history navigation.
 - Ensure forms, dialogs, menus, tables and charts work with touch and narrow screens.
 - Do not hide essential information or actions behind hover, gestures or color-only indicators.
 
@@ -69,6 +72,18 @@ These standards are enforced where practical by CI and otherwise form the review
 - Evaluate with versioned fixtures, adversarial examples and regression criteria before enabling user-facing behavior.
 - Use idempotency and audit trails for writes. Never execute model-generated SQL, shell or code.
 - Log operational metadata, not private raw content. Document retention and provider data handling.
+
+
+## Database enforcement status
+
+- A local Supabase CLI v3 / PostgreSQL 17 / pgTAP workflow now runs an isolated RLS security-contract fixture in CI (`.github/workflows/database-checks.yml`). It tests owner isolation, insert/update `WITH CHECK`, rejected ownership transfer, explicit role grants and anonymous denial.
+- The local test config intentionally disables migration replay. The repository currently has only 2 migration files while the linked database records 49 applied migrations. Therefore the CI fixture validates PostgreSQL/Supabase RLS behavior, but does **not** yet prove that every live application table, view, RPC or migration is represented or secure. Do not claim full application-schema coverage until the migration history has been reconciled and replay tests pass.
+- Database changes must run the pgTAP workflow. Schema-specific regression tests must be added as the full migration baseline is restored.
+
+- Database rules are mandatory review requirements in `docs/DATABASE-STANDARDS.md`.
+- Current CI runs frontend lint/format/type/build, production dependency audit, secret scanning, Playwright and axe-backed accessibility checks.
+- A Supabase local database test harness and pgTAP CI job are not yet configured in this repository. Do not describe database rules as CI-enforced until that harness is added and passing. Any database schema or RLS change must still be tested against the intended local/branch database before merge.
+- Before Supabase work, check the current changelog and documentation. The Supabase CLI and advisor commands evolve; inspect the installed CLI help instead of assuming command names.
 
 ## Review checklist
 - [ ] Scope and acceptance criteria are clear.
