@@ -442,10 +442,13 @@ export default function App() {
                 }}
               >
                 {Object.entries(filterLabels).map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
                 ))}
               </NativeSelect>
-              <Tabs className="hidden lg:flex"
+              <Tabs
+                className="hidden lg:flex"
                 value={filter}
                 onValueChange={(value) => {
                   setFilter(value as Filter)
