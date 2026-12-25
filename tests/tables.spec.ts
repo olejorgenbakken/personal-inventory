@@ -30,11 +30,11 @@ test('tables overview lists tables and opens rows', async ({ page }) => {
     }),
   )
   await page.route('**/rest/v1/rpc/table_rows**', (r) =>
-    r.fulfill({ json: [{ platform: 'github', status: 'active' }] }),
+    r.fulfill({ json: [{ service: 'GitHub', username: 'olejorgenbakken', status: 'active', image_url: 'https://example.com/gh.png' }] }),
   )
   await page.goto('/tabeller')
   await expect(page.getByRole('heading', { level: 1, name: 'Tabeller' })).toBeVisible()
-  await expect(page.getByText('387 rader')).toBeVisible()
-  await page.getByRole('button', { name: /accounts/ }).click()
-  await expect(page.getByRole('cell', { name: 'github' })).toBeVisible()
+  await expect(page.getByText('387')).toBeVisible()
+  await page.getByRole('button', { name: /Kontoer/ }).click()
+  await expect(page.getByText('GitHub')).toBeVisible()
 })
