@@ -40,18 +40,53 @@ async function githubGet<T>(url: URL, token: string): Promise<T> {
   return (await response.json()) as T
 }
 
-async function githubPages(path: string, token: string): Promise<GitHubItem[]> {
-  const output: GitHubItem[] = []
+type PageResult = { items: GitHubItem[]; truncated: boolean }
+
+async function githubPages(path: string, token: string): Promise<PageResult> {
+  const items: GitHubItem[] = []
+  let truncated = false
   for (let page = 1; page <= 10; page++) {
     const url = new URL(`https://api.github.com/repos/${path}`)
     url.searchParams.set('per_page', '100')
     url.searchParams.set('page', String(page))
     const pageItems = await githubGet<GitHubItem[]>(url, token)
     if (!Array.isArray(pageItems)) throw new Error('github_invalid_response')
-    output.push(...pageItems)
+    items.push(...pageItems)
     if (pageItems.length < 100) break
+    if (page === 10) truncated = true
   }
-  return output
+  return { items, truncated }
+}
+
+async function githubWorkflowRuns(
+  repo: string,
+  token: string,
+  since: Date,
+): Promise<PageResult> {
+  const items: GitHubItem[] = []
+  let totalCount: number | null = null
+  let truncated = false
+  for (let page = 1; page <= 10; page++) {
+    const url = new URL(`https://api.github.com/repos/${repo}/actions/runs`)
+    url.searchParams.set('created', `>=${since.toISOString()}`)
+    url.searchParams.set('per_page', '100')
+    url.searchParams.set('page', String(page))
+    const response = await githubGet<{
+      total_count?: number
+      workflow_runs?: GitHubItem[]
+    }>(url, token)
+    if (!Array.isArray(response.workflow_runs)) {
+      throw new Error('github_invalid_response')
+    }
+    totalCount = typeof response.total_count === 'number' ? response.total_count : totalCount
+    items.push(...response.workflow_runs)
+    if (response.workflow_runs.length < 100 || items.length >= (totalCount ?? Number.POSITIVE_INFINITY)) {
+      break
+    }
+    if (page === 10) truncated = true
+  }
+  if (totalCount !== null && items.length < totalCount) truncated = true
+  return { items, truncated }
 }
 
 async function collect(
@@ -59,7 +94,7 @@ async function collect(
   token: string,
   since: Date,
   until: Date,
-): Promise<{ metrics: Metric[]; warnings: string[] }> {
+): Promise<{ metrics: Metric[]; warnings: string[]; recordsSeen: number }> {
   const metrics: Metric[] = []
   const warnings: string[] = []
   const base = repo.replace(/^\/+|\/+$/g, '')
@@ -69,29 +104,25 @@ async function collect(
   const queryWindow = `?since=${encodeURIComponent(
     since.toISOString(),
   )}&until=${encodeURIComponent(until.toISOString())}`
-  const [commits, pulls, issues, workflowRuns] = await Promise.all([
+  const [commitPage, pullPage, issuePage, workflowPage] = await Promise.all([
     githubPages(`${base}/commits${queryWindow}`, token),
     githubPages(`${base}/pulls?state=all&sort=updated&direction=desc`, token),
     githubPages(`${base}/issues?state=all&sort=updated&direction=desc`, token),
-    (async () => {
-      const url = new URL(`https://api.github.com/repos/${base}/actions/runs`)
-      url.searchParams.set('created', `>=${since.toISOString()}`)
-      url.searchParams.set('per_page', '100')
-      try {
-        const response = await githubGet<{
-          workflow_runs?: GitHubItem[]
-        }>(url, token)
-        return response.workflow_runs ?? []
-      } catch (error) {
-        warnings.push(
-          error instanceof Error
-            ? error.message
-            : 'github_actions_unavailable',
-        )
-        return []
-      }
-    })(),
+    githubWorkflowRuns(base, token, since).catch((error) => {
+      warnings.push(
+        error instanceof Error ? error.message : 'github_actions_unavailable',
+      )
+      return null
+    }),
   ])
+  const { items: commits } = commitPage
+  const { items: pulls } = pullPage
+  const { items: issues } = issuePage
+  const workflowRuns = workflowPage?.items ?? []
+  if (commitPage.truncated) warnings.push('github_commits_pagination_limit_reached')
+  if (pullPage.truncated) warnings.push('github_pull_requests_pagination_limit_reached')
+  if (issuePage.truncated) warnings.push('github_issues_pagination_limit_reached')
+  if (workflowPage?.truncated) warnings.push('github_actions_pagination_limit_reached')
   const inWindow = (value: unknown) =>
     typeof value === 'string' &&
     Date.parse(value) >= since.getTime() &&
@@ -128,30 +159,36 @@ async function collect(
     'github.issues_closed',
     repositoryIssues.filter((item) => inWindow(item.closed_at)).length,
   )
-  sample('github.workflow_runs', workflowRuns.length)
-  sample(
-    'github.workflow_failures',
-    workflowRuns.filter((run) =>
-      ['failure', 'timed_out', 'action_required'].includes(
-        String(run.conclusion),
-      ),
-    ).length,
-  )
-  const durations = workflowRuns.flatMap((run) => {
-    const start = Date.parse(String(run.run_started_at ?? ''))
-    const end = Date.parse(String(run.updated_at ?? ''))
-    return Number.isFinite(start) && Number.isFinite(end) && end >= start
-      ? [end - start]
-      : []
-  })
-  if (durations.length) {
+  if (workflowPage !== null) {
+    sample('github.workflow_runs', workflowRuns.length)
     sample(
-      'github.workflow_duration_ms',
-      durations.reduce((a, b) => a + b, 0) / durations.length,
+      'github.workflow_failures',
+      workflowRuns.filter((run) =>
+        run.status === 'completed' &&
+        ['failure', 'timed_out', 'action_required'].includes(String(run.conclusion)),
+      ).length,
     )
+    const durations = workflowRuns.flatMap((run) => {
+      if (run.status !== 'completed') return []
+      const start = Date.parse(String(run.run_started_at ?? ''))
+      const end = Date.parse(String(run.updated_at ?? ''))
+      return Number.isFinite(start) && Number.isFinite(end) && end >= start
+        ? [end - start]
+        : []
+    })
+    if (durations.length) {
+      sample(
+        'github.workflow_duration_ms',
+        durations.reduce((a, b) => a + b, 0) / durations.length,
+      )
+    }
   }
 
-  return { metrics, warnings }
+  return {
+    metrics,
+    warnings,
+    recordsSeen: commits.length + pulls.length + issues.length + workflowRuns.length,
+  }
 }
 
 Deno.serve(async (request) => {
@@ -210,11 +247,15 @@ Deno.serve(async (request) => {
     await sql`
       update app_private.observability_collection_runs
       set status = ${status}, finished_at = now(), metrics_written = ${result.metrics.length},
-          records_seen = ${result.metrics.length}, error_code = case when ${result.warnings.length > 0} then 'partial_provider_data' else null end,
+          records_seen = ${result.recordsSeen}, error_code = case when ${result.warnings.length > 0} then 'partial_provider_data' else null end,
           error_summary = ${result.warnings.length ? result.warnings.join(', ').slice(0, 500) : null}
       where id = ${runId}
     `
-    await sql`update app_private.observability_sources set last_success_at = now(), last_attempt_at = now(), last_error_code = null, last_error_at = null where id = ${sourceId}`
+    if (status === 'succeeded') {
+      await sql`update app_private.observability_sources set last_success_at = now(), last_attempt_at = now(), last_error_code = null, last_error_at = null where id = ${sourceId}`
+    } else {
+      await sql`update app_private.observability_sources set last_attempt_at = now(), last_error_code = 'partial_provider_data', last_error_at = now() where id = ${sourceId}`
+    }
     return json({
       status,
       repository: repo,
