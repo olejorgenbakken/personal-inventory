@@ -22,6 +22,7 @@ This file is the authoritative operating contract for humans and coding agents. 
 - A secret scanner finding must be investigated, not broadly allowlisted. Add narrow documented false-positive rules only when the value is demonstrably non-secret.
 - If a credential was exposed, revoke/rotate it. Deleting it from the current file is not remediation.
 
+- Database CI currently runs isolated pgTAP RLS contract tests against a local PostgreSQL 17/Supabase stack. The local test config deliberately disables migration replay because the repository migration history is incomplete (2 tracked files versus 49 applied remotely). This suite does not certify the live application schema. Never enable migration replay or claim full schema coverage until the complete migration baseline is restored and a clean reset passes.
 ## Domain-specific engineering standards
 - Frontend work MUST follow `docs/FRONTEND-STANDARDS.md` in addition to this file and `docs/ENGINEERING-STANDARDS.md`. This includes semantic links/actions, responsive layout, WCAG 2.2 AA, TypeScript trust boundaries, security and performance.
 - Database, SQL, Supabase, RPC, Edge Function or data-contract work MUST follow `docs/DATABASE-STANDARDS.md`. Read the installed Supabase skill and current Supabase changelog/docs before implementation; verify CLI commands with the installed CLI help.
