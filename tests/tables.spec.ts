@@ -30,7 +30,11 @@ test('tables overview lists tables and opens rows', async ({ page }) => {
     }),
   )
   await page.route('**/rest/v1/rpc/table_rows**', (r) =>
-    r.fulfill({ json: [{ service: 'GitHub', username: 'olejorgenbakken', status: 'active', image_url: 'https://example.com/gh.png' }] }),
+    r.fulfill({
+      json: [
+        { service: 'GitHub', username: 'olejorgenbakken', status: 'active', image_url: 'https://example.com/gh.png' },
+      ],
+    }),
   )
   await page.goto('/tabeller')
   await expect(page.getByRole('heading', { level: 1, name: 'Tabeller' })).toBeVisible()
