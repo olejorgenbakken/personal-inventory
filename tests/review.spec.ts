@@ -159,7 +159,6 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
   await expect(page.getByText('Ingen treff')).toBeVisible()
 })
 
-
 test('all authenticated screens reflow and remain accessible on mobile', async ({ page }) => {
   const item = {
     inbox_id: '00000000-0000-4000-8000-000000000001',
