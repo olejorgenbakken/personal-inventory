@@ -62,13 +62,6 @@ function Brand() {
     </div>
   )
 }
-function Eyebrow({ children }: { children: string }) {
-  return (
-    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-      {children}
-    </span>
-  )
-}
 function Spinner() {
   return (
     <span role="status" aria-label="Laster">
@@ -219,7 +212,6 @@ export default function App() {
           <CardHeader className="gap-8">
             <Brand />
             <div className="flex flex-col gap-2">
-              <Eyebrow>Privat arbeidsområde</Eyebrow>
               <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Alt ditt, samlet.</h1>
               <CardDescription>
                 Logg inn med Google, GitHub eller en engangslenke. Inventaret oppdateres i bakgrunnen. Du varsles bare
@@ -305,12 +297,9 @@ export default function App() {
     )
 
   return (
-    <div className="grid min-h-screen md:grid-cols-[245px_1fr]">
-      <aside className="flex flex-col border-b bg-card p-4 md:border-b-0 md:border-r md:px-4 md:py-6">
+    <div className="grid min-h-screen min-w-0 md:grid-cols-[245px_1fr]">
+      <aside className="flex min-w-0 flex-col border-b bg-card p-4 md:border-b-0 md:border-r md:px-4 md:py-6">
         <Brand />
-        <span className="mb-3 mt-10 hidden px-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground md:block">
-          Arbeidsområde
-        </span>
         <nav aria-label="Hovedmeny" className="mt-4 flex gap-2 md:mt-0 md:flex-col">
           {(
             [
@@ -324,7 +313,7 @@ export default function App() {
               aria-current={view === v ? 'page' : undefined}
               onClick={() => setView(v)}
               className={cn(
-                'flex min-h-11 items-center gap-2.5 rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring',
+                'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:justify-start md:gap-2.5 md:px-3',
                 view === v ? 'bg-accent-soft text-accent-text' : 'text-muted-foreground hover:bg-card',
               )}
             >
@@ -343,10 +332,9 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full max-w-[1400px] px-5 py-8 md:px-[clamp(20px,5vw,72px)] md:py-10">
+      <main className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-5 sm:py-8 md:px-[clamp(20px,5vw,72px)] md:py-10">
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
-            <Eyebrow>{view === 'dashboard' ? 'Personlig inventar' : 'Personlig inventar / Unntak'}</Eyebrow>
             <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
               {view === 'dashboard' ? 'Oversikt' : 'Unntak som trenger deg'}
             </h1>
@@ -390,9 +378,7 @@ export default function App() {
                 ] as const
               ).map(([label, value]) => (
                 <Card key={label} className="px-4 py-4 shadow-none">
-                  <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                    {label}
-                  </span>
+                  <span className="block text-sm text-muted-foreground">{label}</span>
                   <strong className="font-mono text-3xl font-semibold">{value ?? '—'}</strong>
                 </Card>
               ))}
@@ -430,8 +416,8 @@ export default function App() {
           </section>
         ) : (
           <>
-            <section className="my-6 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex max-w-xl flex-col gap-2">
+            <section className="my-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <p className="text-sm text-muted-foreground">
                   Bare lav sikkerhet og unntak havner her. Alt annet håndteres automatisk i bakgrunnen.
                 </p>
@@ -440,16 +426,27 @@ export default function App() {
                   vedlegg
                 </span>
               </div>
-              <Card className="min-w-24 px-4 py-3 shadow-none">
-                <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                  Side
-                </span>
-                <strong className="font-mono text-2xl font-semibold">{page + 1}</strong>
-              </Card>
+              <p className="shrink-0 text-sm text-muted-foreground">Side {page + 1}</p>
             </section>
 
-            <section className="flex flex-col-reverse gap-3 border-b pb-3 lg:flex-row lg:items-center lg:justify-between">
+            <section className="flex flex-col gap-3 border-b pb-3 lg:flex-row lg:items-center lg:justify-between">
+              <NativeSelect
+                className="lg:hidden"
+                aria-label="Filtrer køen"
+                value={filter}
+                onChange={(event) => {
+                  setFilter(event.target.value as Filter)
+                  setPage(0)
+                }}
+              >
+                {Object.entries(filterLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </NativeSelect>
               <Tabs
+                className="hidden lg:flex"
                 value={filter}
                 onValueChange={(value) => {
                   setFilter(value as Filter)
@@ -464,7 +461,7 @@ export default function App() {
                   ))}
                 </TabsList>
               </Tabs>
-              <div className="relative w-full lg:w-64">
+              <div className="relative w-full min-w-0 lg:w-64">
                 <Search
                   aria-hidden="true"
                   className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -521,9 +518,9 @@ export default function App() {
                     >
                       <Mail aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-3">
+                        <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                           <b className="truncate text-sm font-medium">{item.sender || 'Ukjent avsender'}</b>
-                          <time className="shrink-0 font-mono text-xs text-muted-foreground">
+                          <time className="self-start font-mono text-xs text-muted-foreground sm:shrink-0">
                             {item.received_at ? new Date(item.received_at).toLocaleDateString('nb-NO') : ''}
                           </time>
                         </span>
@@ -579,7 +576,6 @@ export default function App() {
         {selected && (
           <DialogContent aria-describedby={undefined}>
             <DialogHeader>
-              <Eyebrow>Manuell vurdering</Eyebrow>
               <DialogTitle>Vurder e-post</DialogTitle>
               <DialogDescription className="sr-only">
                 Vurder e-postmetadata og godkjenn, avvis eller utsett.
@@ -647,9 +643,7 @@ export default function App() {
 function Detail({ label, value, note }: { label: string; value: string; note?: string | null }) {
   return (
     <div className="border-b py-3">
-      <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-        {label}
-      </span>
+      <span className="block text-sm text-muted-foreground">{label}</span>
       <b className="mt-1.5 block break-words text-sm font-medium">{value}</b>
       {note && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{note}</p>}
     </div>

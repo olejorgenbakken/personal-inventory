@@ -7,6 +7,10 @@ const sourceRoot = 'src'
 const sourceExtensions = new Set(['.ts', '.tsx'])
 const forbiddenPatterns = [
   {
+    pattern: /\bEyebrow\b|\buppercase\b/g,
+    message: 'Eyebrow labels and uppercase eyebrow styling are not permitted in the interface.',
+  },
+  {
     pattern:
       /\b(?:bg|text|border|ring|outline|fill|stroke|decoration|divide)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\d{2,3})?(?:\/\d{1,3})?\b/g,
     message: 'Use semantic design-token color utilities instead of palette-specific colors.',
