@@ -1,2 +1,5 @@
 # Workflow YAML is edited via GitHub UI; keep Prettier off it
 .github/workflows/
+# Long-form prose and issue forms are reviewed as prose, not source code.
+*.md
+.github/ISSUE_TEMPLATE/*.yml
