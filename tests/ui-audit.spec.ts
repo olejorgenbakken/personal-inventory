@@ -30,6 +30,9 @@ test('ui audit: login, dashboard, exceptions within clutter budgets', async ({ p
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Logg inn' })).toBeVisible()
   await inventory(page, 'login')
+  // Forms: every input labelled, email autocomplete present
+  const email = page.getByLabel('E-postadresse')
+  await expect(email).toHaveAttribute('autocomplete', 'email')
 
   await page.addInitScript(() => {
     const exp = Math.floor(Date.now() / 1000) + 3600

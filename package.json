@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run check:ui && npm run check:agents && npm run format:check && npm run typecheck && npm run build",
-    "check:ui": "node scripts/check-ui-conventions.mjs",
+    "check:ui": "node scripts/check-ui-conventions.mjs && node scripts/check-deterministic.mjs",
     "check:agents": "node scripts/check-agent-config.mjs"
   },
   "dependencies": {
