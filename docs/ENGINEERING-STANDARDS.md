@@ -41,7 +41,7 @@ These standards are enforced where practical by CI and otherwise form the review
 - Start at 320 CSS px. Validate 320, 360, 390, 768 and 1280 px viewports.
 - Use content-first breakpoints, fluid containers and responsive grids. No fixed desktop canvas on mobile.
 - Avoid horizontal scrolling except for explicitly labelled, keyboard-accessible data regions.
-- Minimum interactive target: 44×44 CSS px; provide spacing between adjacent controls.
+- Minimum interactive target: 44×44 CSS px; provide spacing between adjacent controls. Test all visible buttons, links and form controls on every authenticated mobile state.\n- Navigation and destinations must be real `<a href>` links with a non-empty, meaningful destination. Use `<button>` only for in-place actions; never simulate links with buttons or `role=\"link\"` on non-anchor elements. Reject empty, `#`-only and `javascript:` hrefs.\n- Authenticated content columns must remain readable and bounded on wide screens (maximum 960 CSS px for primary content); use fluid mobile gutters and never compensate for a wide desktop canvas with horizontal scrolling.\n- Test 320, 360, 390, 430, 768 and 1280 CSS px with realistic long and unbroken content. Assert document width equals viewport width and verify link destinations and browser history navigation.
 - Ensure forms, dialogs, menus, tables and charts work with touch and narrow screens.
 - Do not hide essential information or actions behind hover, gestures or color-only indicators.
 
