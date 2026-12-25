@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   build:
+    name: Static quality and dependency audit
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -26,10 +27,13 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Check
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Run lint, format, type and build checks
         run: npm run check
 
   e2e:
+    name: Browser, mobile and accessibility tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
