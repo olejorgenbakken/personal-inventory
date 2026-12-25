@@ -1,0 +1,2 @@
+# Design system
+Tokens live in `src/design/tokens.css` (color, type, spacing, radius, target size); primitives in `src/design/components.tsx` (Button, IconButton, Brand, Spinner, EmptyState). `src/styles.css` consumes tokens only — add new values as tokens, never hard-code colors/spacing in components. Focus is always visible (`--color-focus`), touch targets aim for `--target` (44px), status is never color-only, and motion respects `prefers-reduced-motion`. Figma is the design source when available; keep token names aligned with Figma variables.
