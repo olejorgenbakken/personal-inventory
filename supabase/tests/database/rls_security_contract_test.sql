@@ -122,8 +122,8 @@ select is(
 );
 
 select lives_ok(
-  $$$insert into pgtap_security_test.owner_records (owner_id, note)
-    values ('11111111-1111-4111-8111-111111111111', 'created by A')$$$,
+  $$insert into pgtap_security_test.owner_records (owner_id, note)
+    values ('11111111-1111-4111-8111-111111111111', 'created by A')$$,
   'User A can insert a row owned by User A'
 );
 
