@@ -31,13 +31,13 @@ Core rule (Ole): most data processing happens in Supabase, not in the frontend. 
 
 ## Current contracts
 
-- `review_gmail_queue(p_status, p_search, p_limit, p_offset)` — server filters/searches/sorts (newest first) and paginates; frontend sends intent, renders rows. The underlying `app_private.gmail_review_queue` excludes terminal `other` classifications and retains unclassified or potentially relevant messages.
+- `review_gmail_queue(p_status, p_search, p_limit, p_offset)` — server filters/searches/sorts (newest first) and paginates and returns `total_count`/`has_more`; frontend sends intent, renders rows. The underlying `app_private.gmail_review_queue` excludes terminal `other` classifications and retains unclassified or potentially relevant messages.
 - `decide_gmail_review(p_inbox_id, p_decision, p_approved_type, p_note)` — server validates and writes only the decision log.
 - `dashboard_overview()` — server aggregates counts and recent activity; exceptions count unresolved review-queue rows, not every low-confidence classification.
 
 ## Next server-side shaping (when RPCs are next touched)
 
-Add `total_count`/`has_more` to `review_gmail_queue` and display-ready `received_label`/`confidence_percent` columns, so the client needs no counting or derivation at all. Until then the client only formats single values for display and never aggregates fetched rows.
+Add display-ready `received_label`/`confidence_percent` columns, so the client needs no counting or derivation at all. Until then the client only formats single values for display and never aggregates fetched rows.
 
 # AI platform direction
 
