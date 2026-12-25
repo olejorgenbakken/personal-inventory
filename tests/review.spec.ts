@@ -49,6 +49,8 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Oversikt' })).toBeVisible()
   await expect(page.getByText('383')).toBeVisible()
+  await expect(page.getByText('Konkurranser')).toBeVisible()
+  await expect(page.getByText('Konkurrenter')).toHaveCount(0)
   await page.getByRole('button', { name: 'Se unntak' }).click()
   await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
   await expectNoAxeViolations(page)
