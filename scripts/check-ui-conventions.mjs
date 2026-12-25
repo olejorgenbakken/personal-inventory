@@ -1,4 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises'
+import { console } from 'node:console'
+import process from 'node:process'
 import { join } from 'node:path'
 
 const sourceRoot = 'src'
