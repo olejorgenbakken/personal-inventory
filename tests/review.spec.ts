@@ -229,6 +229,56 @@ test('all authenticated screens reflow and remain accessible on mobile', async (
   }
 })
 
+test('navigation uses real links with valid destinations and stays within strict viewport bounds', async ({ page }) => {
+  await page.addInitScript(() => {
+    const exp = Math.floor(Date.now() / 1000) + 3600
+    localStorage.setItem(
+      'sb-example-auth-token',
+      JSON.stringify({
+        access_token: 'test',
+        refresh_token: 'test',
+        expires_at: exp,
+        expires_in: 3600,
+        token_type: 'bearer',
+        user: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' },
+      }),
+    )
+  })
+  await page.route('**/auth/v1/user**', (route) =>
+    route.fulfill({ json: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' } }),
+  )
+  await page.route('**/rest/v1/rpc/dashboard_overview**', (route) => route.fulfill({ json: [] }))
+  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) => route.fulfill({ json: [] }))
+  await page.goto('/')
+
+  const navigation = page.getByRole('navigation', { name: 'Hovedmeny' })
+  await expect(navigation.getByRole('link', { name: 'Oversikt' })).toHaveAttribute('href', '#dashboard')
+  await expect(navigation.getByRole('link', { name: 'Unntak' })).toHaveAttribute('href', '#exceptions')
+
+  for (const width of [320, 360, 390, 430, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expectNoHorizontalOverflow(page, width)
+    const mainWidth = await page.locator('main').last().evaluate((element) => element.getBoundingClientRect().width)
+    if (width > 1024) expect(mainWidth, 'primary content width').toBeLessThanOrEqual(960)
+    await expectMinimumTargetSize(page)
+  }
+
+  await navigation.getByRole('link', { name: 'Unntak' }).click()
+  await expect(page).toHaveURL(/#exceptions$/)
+  await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
+
+  const invalidLinks = await page.locator('a:visible').evaluateAll((links) =>
+    links
+      .filter((link) => {
+        const href = link.getAttribute('href')?.trim()
+        return !href || href === '#' || href.toLowerCase().startsWith('javascript:')
+      })
+      .map((link) => link.textContent?.trim() || link.outerHTML),
+  )
+  expect(invalidLinks).toEqual([])
+  await expect(page.locator('[role="link"]:not(a)')).toHaveCount(0)
+})
+
 async function expectNoHorizontalOverflow(page: Page, width: number) {
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
