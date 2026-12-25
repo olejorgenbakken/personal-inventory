@@ -520,7 +520,9 @@ export default function App() {
                     >
                       <Mail aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
-                        <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                        <span
+                          className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3"
+                        >
                           <b className="truncate text-sm font-medium">{item.sender || 'Ukjent avsender'}</b>
                           <time className="self-start font-mono text-xs text-muted-foreground sm:shrink-0">
                             {item.received_at ? new Date(item.received_at).toLocaleDateString('nb-NO') : ''}
