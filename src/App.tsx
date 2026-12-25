@@ -35,6 +35,7 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { Dashboard } from './screens/dashboard'
 
 type Filter = 'pending' | 'approved' | 'rejected' | 'deferred' | 'all'
 const labels: Record<ApprovedType, string> = { travel: 'Reise', ticket: 'Billett', subscription: 'Abonnement' }
@@ -48,7 +49,7 @@ const filterLabels: Record<Filter, string> = {
 
 function Brand() {
   return (
-    <div className="flex items-center gap-2.5 px-1 text-[15px] font-semibold tracking-tight">
+    <div className="flex items-center gap-2.5 px-1 text-base font-semibold tracking-tight">
       <span
         aria-hidden="true"
         className="grid size-7 place-items-center rounded-md bg-primary text-sm font-bold text-primary-foreground"
@@ -76,10 +77,15 @@ export default function App() {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
   const [items, setItems] = useState<ReviewItem[]>([])
-  const [filter, setFilter] = useState<Filter>('pending')
-  const [search, setSearch] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [page, setPage] = useState(0)
+  const [hasMore, setHasMore] = useState(false)
+  const initialParams = new URLSearchParams(window.location.search)
+  const initialFilter = initialParams.get('filter')
+  const [filter, setFilter] = useState<Filter>(
+    initialFilter && initialFilter in filterLabels ? (initialFilter as Filter) : 'pending',
+  )
+  const [search, setSearch] = useState(initialParams.get('q') ?? '')
+  const [debouncedSearch, setDebouncedSearch] = useState(initialParams.get('q') ?? '')
+  const [page, setPage] = useState(Math.max(0, Number(initialParams.get('side') ?? 1) - 1 || 0))
   const [loading, setLoading] = useState(false)
   const [apiReady, setApiReady] = useState(false)
   const [apiMessage, setApiMessage] = useState('')
@@ -90,7 +96,14 @@ export default function App() {
     window.location.pathname === '/unntak' ? 'exceptions' : 'dashboard',
   )
   useEffect(() => {
-    const onPop = () => setView(window.location.pathname === '/unntak' ? 'exceptions' : 'dashboard')
+    const onPop = () => {
+      setView(window.location.pathname === '/unntak' ? 'exceptions' : 'dashboard')
+      const params = new URLSearchParams(window.location.search)
+      const f = params.get('filter')
+      setFilter(f && f in filterLabels ? (f as Filter) : 'pending')
+      setSearch(params.get('q') ?? '')
+      setPage(Math.max(0, Number(params.get('side') ?? 1) - 1 || 0))
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -98,6 +111,15 @@ export default function App() {
     window.history.pushState(null, '', v === 'exceptions' ? '/unntak' : '/')
     setView(v)
   }
+  useEffect(() => {
+    if (view !== 'exceptions') return
+    const params = new URLSearchParams()
+    if (filter !== 'pending') params.set('filter', filter)
+    if (debouncedSearch) params.set('q', debouncedSearch)
+    if (page > 0) params.set('side', String(page + 1))
+    const query = params.toString()
+    window.history.replaceState(null, '', query ? `/unntak?${query}` : '/unntak')
+  }, [view, filter, debouncedSearch, page])
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
   const [overviewMessage, setOverviewMessage] = useState('')
 
@@ -134,7 +156,9 @@ export default function App() {
     } else {
       setApiReady(true)
       setApiMessage('')
-      setItems((data ?? []) as ReviewItem[])
+      const rows = (data ?? []) as ReviewItem[]
+      setItems(rows)
+      setHasMore(rows[0]?.has_more ?? rows.length === QUEUE_PAGE_SIZE)
     }
     setLoading(false)
   }, [filter, debouncedSearch, page, session])
@@ -222,7 +246,7 @@ export default function App() {
           <CardHeader className="gap-8">
             <Brand />
             <div className="flex flex-col gap-2">
-              <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Logg inn</h1>
+              <h1 className="text-title font-semibold">Logg inn</h1>
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -332,9 +356,7 @@ export default function App() {
         </nav>
         <div className="mt-auto hidden md:block">
           <Separator className="mb-4" />
-          <span className="mb-2 block break-all px-1 font-mono text-xs text-muted-foreground">
-            {session.user.email}
-          </span>
+          <span className="mb-2 block break-all px-1 text-xs text-muted-foreground">{session.user.email}</span>
           <Button variant="ghost" size="sm" onClick={() => void supabase?.auth.signOut()}>
             <LogOut aria-hidden="true" className="size-4" /> Logg ut
           </Button>
@@ -344,9 +366,7 @@ export default function App() {
       <main className="mx-auto w-full min-w-0 max-w-[960px] px-4 py-6 sm:px-5 sm:py-8 md:px-6 md:py-10">
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
-              {view === 'dashboard' ? 'Oversikt' : 'Unntak'}
-            </h1>
+            <h1 className="text-title font-semibold">{view === 'dashboard' ? 'Oversikt' : 'Unntak'}</h1>
           </div>
           <Button
             variant="outline"
@@ -361,71 +381,11 @@ export default function App() {
         </header>
 
         {view === 'dashboard' ? (
-          <section aria-label="Oversikt" className="mt-6 flex flex-col gap-6">
-            {overviewMessage && (
-              <Alert role="status">
-                <AlertCircle aria-hidden="true" className="size-5" />
-                <div>
-                  <AlertTitle>Bakgrunnsdata ikke koblet til ennå</AlertTitle>
-                  <AlertDescription>{overviewMessage}</AlertDescription>
-                </div>
-              </Alert>
-            )}
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              {(
-                [
-                  ['Kontoer', overview?.accounts],
-                  ['Abonnementer', overview?.subscriptions],
-                  ['Spill', overview?.games],
-                  ['Strømming', overview?.streaming],
-                  ['Konkurranser', overview?.competitions],
-                  ['Unntak', overview?.exceptions],
-                ] as const
-              ).map(([label, value]) => (
-                <Card key={label} className="px-4 py-4 shadow-none">
-                  <span className="block text-sm text-muted-foreground">{label}</span>
-                  <strong className="font-mono text-3xl font-semibold">{value ?? '—'}</strong>
-                </Card>
-              ))}
-            </div>
-            <div className="grid gap-3 lg:grid-cols-2">
-              <Card className="px-4 py-4 shadow-none">
-                <h2 className="text-sm font-semibold">Aktivitet</h2>
-                {overview?.recent_activity?.length ? (
-                  <ul className="mt-3 flex flex-col gap-2 text-sm text-muted-foreground">
-                    {overview.recent_activity.map((a, i) => (
-                      <li key={i} className="flex justify-between gap-3">
-                        <span>{a.label}</span>
-                        {a.at && (
-                          <time className="font-mono text-xs">{new Date(a.at).toLocaleDateString('nb-NO')}</time>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">Ingen aktivitet rapportert ennå.</p>
-                )}
-              </Card>
-              <Card className="px-4 py-4 shadow-none">
-                <h2 className="text-sm font-semibold">Unntak</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {overview?.exceptions
-                    ? `${overview.exceptions} unntak venter på en beslutning.`
-                    : 'Ingenting krever deg akkurat nå.'}
-                </p>
-                <a
-                  href="/unntak"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    navigate('exceptions')
-                  }}
-                  className="mt-3 inline-flex min-h-11 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  Se unntak
-                </a>
-              </Card>
-            </div>
-          </section>
+          <Dashboard
+            overview={overview}
+            overviewMessage={overviewMessage}
+            onOpenExceptions={() => navigate('exceptions')}
+          />
         ) : (
           <>
             <section className="my-6 flex flex-wrap items-center justify-between gap-3">
@@ -499,9 +459,20 @@ export default function App() {
             ) : (
               <section aria-label="Gjennomgangskø" className="mt-2 min-h-56">
                 {loading ? (
-                  <div className="flex min-h-56 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
-                    <Spinner />
-                    Laster køen …
+                  <div role="status" aria-label="Laster køen" className="flex min-h-56 flex-col">
+                    {[0, 1, 2, 3].map((row) => (
+                      <div
+                        key={row}
+                        aria-hidden="true"
+                        className="flex min-h-11 items-center gap-3.5 border-b px-3 py-4"
+                      >
+                        <span className="size-[18px] shrink-0 rounded bg-muted" />
+                        <span className="flex min-w-0 flex-1 flex-col gap-2">
+                          <span className="h-3.5 w-40 max-w-full rounded bg-muted" />
+                          <span className="h-3.5 w-64 max-w-full rounded bg-muted" />
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 ) : items.length === 0 ? (
                   <div className="flex min-h-56 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
@@ -524,7 +495,7 @@ export default function App() {
                       <span className="min-w-0 flex-1">
                         <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                           <b className="truncate text-sm font-medium">{item.sender || 'Ukjent avsender'}</b>
-                          <time className="self-start font-mono text-xs text-muted-foreground sm:shrink-0">
+                          <time className="self-start text-xs text-muted-foreground sm:shrink-0">
                             {item.received_at ? new Date(item.received_at).toLocaleDateString('nb-NO') : ''}
                           </time>
                         </span>
@@ -536,7 +507,7 @@ export default function App() {
                             {item.classification || 'Uklassifisert'}
                           </span>
                           {item.confidence != null && (
-                            <span className="font-mono text-xs text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {Math.round(item.confidence * 100)} % sikkerhet
                             </span>
                           )}
@@ -553,11 +524,7 @@ export default function App() {
                   Forrige
                 </Button>
                 <span className="text-xs text-muted-foreground">Side {page + 1}</span>
-                <Button
-                  variant="outline"
-                  disabled={items.length < QUEUE_PAGE_SIZE || loading}
-                  onClick={() => setPage((p) => p + 1)}
-                >
+                <Button variant="outline" disabled={!hasMore || loading} onClick={() => setPage((p) => p + 1)}>
                   Neste
                 </Button>
               </nav>
@@ -591,7 +558,7 @@ export default function App() {
                 label="Klassifisering"
                 value={
                   (selected.classification || 'Uklassifisert') +
-                  (selected.confidence == null ? '' : ' · ' + Math.round(selected.confidence * 100) + ' %')
+                  (selected.confidence == null ? '' : ' (' + Math.round(selected.confidence * 100) + ' % sikkerhet)')
                 }
                 note={selected.rationale}
               />

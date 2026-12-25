@@ -14,7 +14,7 @@ function Alert({ className, variant, ...props }: React.ComponentProps<'div'> & V
   return <div data-slot="alert" className={cn(alertVariants({ variant }), className)} {...props} />
 }
 function AlertTitle({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="alert-title" className={cn('font-medium leading-none tracking-tight', className)} {...props} />
+  return <div data-slot="alert-title" className={cn('font-medium leading-snug tracking-tight', className)} {...props} />
 }
 function AlertDescription({ className, ...props }: React.ComponentProps<'div'>) {
   return (

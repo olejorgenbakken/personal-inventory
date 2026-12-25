@@ -27,6 +27,8 @@ and ARIA wiring are handled by the primitive, not reimplemented.
 ## Typography
 
 - Do not use eyebrow labels, overlines or uppercase micro-labels. Use a clear page title and sentence-case labels only where needed.
+- Hierarchy comes from spacing/proximity first, then size, weight and color. Type scale tokens live in `src/styles.css`: body 15px/1.5 tracking -0.011em, title 28px/1.15 tracking -0.02em, steps xs 12 / sm 14 / base 15 / lg 18 / 2xl 24. Arbitrary font sizes, justified text, wide tracking and `leading-none` are rejected by `npm run check:ui`.
+- Prose measure is capped at 65ch; headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`. Tabular numbers for dates/counts, monospace only for machine text.
 
 ## Enforced conventions
 
