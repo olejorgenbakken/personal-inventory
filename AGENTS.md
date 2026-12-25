@@ -45,6 +45,13 @@ This file is the authoritative operating contract for humans and coding agents. 
 - Before adding UI, ask whether existing content, a simpler control or a direct interaction already solves the problem. Prefer deleting unnecessary UI over adding another layer.
 - Minimalism must not reduce accessibility, discoverability, feedback, touch target size or clarity of destructive actions.
  
+## Deterministic frontend enforcement
+- Treat automated checks as the source of truth for rules that can be expressed objectively; keep subjective visual judgment in review.
+- `npm run check` must run the UI convention guard. It rejects palette-specific Tailwind colors, arbitrary color values, decorative gradient utilities and inline style attributes in application source. Use semantic tokens from `src/styles.css`.
+- Keep responsive overflow, accessible-name/axe and minimum interactive-target checks in Playwright. Expand fixtures when new application surfaces are added.
+- Do not weaken, bypass or broadly suppress these checks to make CI pass. If a rule needs an exception, document the concrete reason and scope it narrowly.
+- Do not attempt to mechanically enforce subjective concepts such as visual hierarchy or whether a card is justified; assess those in design review.
+
 ## Mobile-first UX and accessibility
 - Design from 320 CSS px upward; enhance for tablet and desktop rather than shrinking desktop layouts.
 - No horizontal page overflow at 320, 360, 390, 768 and 1280 px. Test real content lengths, not only placeholders.
