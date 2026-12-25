@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test'
+
+test('tables overview lists tables and opens rows', async ({ page }) => {
+  await page.addInitScript(() => {
+    const exp = Math.floor(Date.now() / 1000) + 3600
+    localStorage.setItem(
+      'sb-example-auth-token',
+      JSON.stringify({
+        access_token: 'test',
+        refresh_token: 'test',
+        expires_at: exp,
+        expires_in: 3600,
+        token_type: 'bearer',
+        user: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' },
+      }),
+    )
+  })
+  await page.route('**/auth/v1/user**', (r) =>
+    r.fulfill({ json: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' } }),
+  )
+  await page.route('**/rest/v1/rpc/dashboard_overview**', (r) =>
+    r.fulfill({ json: [{ exceptions: 0, recent_activity: [] }] }),
+  )
+  await page.route('**/rest/v1/rpc/inventory_tables**', (r) =>
+    r.fulfill({
+      json: [
+        { table_name: 'accounts', kind: 'table', row_count: 387 },
+        { table_name: 'games', kind: 'table', row_count: 152 },
+      ],
+    }),
+  )
+  await page.route('**/rest/v1/rpc/table_rows**', (r) =>
+    r.fulfill({ json: [{ platform: 'github', status: 'active' }] }),
+  )
+  await page.goto('/tabeller')
+  await expect(page.getByRole('heading', { level: 1, name: 'Tabeller' })).toBeVisible()
+  await expect(page.getByText('387 rader')).toBeVisible()
+  await page.getByRole('button', { name: /accounts/ }).click()
+  await expect(page.getByRole('cell', { name: 'github' })).toBeVisible()
+})

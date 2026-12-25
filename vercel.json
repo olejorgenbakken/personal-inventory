@@ -10,6 +10,10 @@
     {
       "source": "/unntak",
       "destination": "/index.html"
+    },
+    {
+      "source": "/tabeller",
+      "destination": "/index.html"
     }
   ],
   "headers": [

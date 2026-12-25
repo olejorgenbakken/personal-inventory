@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Table2,
   X,
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
@@ -35,6 +36,7 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { TablesScreen } from './screens/tables'
 import { Dashboard } from './screens/dashboard'
 
 type Filter = 'pending' | 'approved' | 'rejected' | 'deferred' | 'all'
@@ -92,12 +94,22 @@ export default function App() {
   const [selected, setSelected] = useState<ReviewItem | null>(null)
   const [kind, setKind] = useState<ApprovedType>('travel')
   const [note, setNote] = useState('')
-  const [view, setView] = useState<'dashboard' | 'exceptions'>(
-    window.location.pathname === '/unntak' ? 'exceptions' : 'dashboard',
+  const [view, setView] = useState<'dashboard' | 'exceptions' | 'tables'>(
+    window.location.pathname === '/unntak'
+      ? 'exceptions'
+      : window.location.pathname === '/tabeller'
+        ? 'tables'
+        : 'dashboard',
   )
   useEffect(() => {
     const onPop = () => {
-      setView(window.location.pathname === '/unntak' ? 'exceptions' : 'dashboard')
+      setView(
+        window.location.pathname === '/unntak'
+          ? 'exceptions'
+          : window.location.pathname === '/tabeller'
+            ? 'tables'
+            : 'dashboard',
+      )
       const params = new URLSearchParams(window.location.search)
       const f = params.get('filter')
       setFilter(f && f in filterLabels ? (f as Filter) : 'pending')
@@ -107,8 +119,8 @@ export default function App() {
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-  const navigate = (v: 'dashboard' | 'exceptions') => {
-    window.history.pushState(null, '', v === 'exceptions' ? '/unntak' : '/')
+  const navigate = (v: 'dashboard' | 'exceptions' | 'tables') => {
+    window.history.pushState(null, '', v === 'exceptions' ? '/unntak' : v === 'tables' ? '/tabeller' : '/')
     setView(v)
   }
   useEffect(() => {
@@ -335,12 +347,13 @@ export default function App() {
             [
               ['dashboard', 'Oversikt', LayoutDashboard],
               ['exceptions', 'Unntak', Inbox],
+              ['tables', 'Tabeller', Table2],
             ] as const
           ).map(([v, label, Icon]) => (
             <a
               key={v}
               aria-current={view === v ? 'page' : undefined}
-              href={v === 'exceptions' ? '/unntak' : '/'}
+              href={v === 'exceptions' ? '/unntak' : v === 'tables' ? '/tabeller' : '/'}
               onClick={(e) => {
                 e.preventDefault()
                 navigate(v)
@@ -366,7 +379,9 @@ export default function App() {
       <main className="content-column">
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-title font-semibold">{view === 'dashboard' ? 'Oversikt' : 'Unntak'}</h1>
+            <h1 className="text-title font-semibold">
+              {view === 'dashboard' ? 'Oversikt' : view === 'tables' ? 'Tabeller' : 'Unntak'}
+            </h1>
           </div>
           <Button
             variant="outline"
@@ -380,7 +395,11 @@ export default function App() {
           </Button>
         </header>
 
-        {view === 'dashboard' ? (
+        {view === 'tables' ? (
+          <div className="mt-6">
+            <TablesScreen />
+          </div>
+        ) : view === 'dashboard' ? (
           <Dashboard
             overview={overview}
             overviewMessage={overviewMessage}

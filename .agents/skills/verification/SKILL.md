@@ -34,3 +34,5 @@ Translate the user story into observable acceptance criteria. Identify the exact
 For each acceptance criterion record pass, fail, or not tested, with the command, screenshot, request, or observed behavior that supports it. Stop at the first broken boundary and fix it before testing downstream behavior.
 
 Never claim end-to-end success based only on a successful build. Never claim accessibility compliance from an automated scan alone.
+
+- Shared chrome changes (nav, layout, primitives) require the full e2e suite locally before pushing, and audit budgets updated in the same PR. Running only the new spec is how CI broke on 2026-12-25.
