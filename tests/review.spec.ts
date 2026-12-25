@@ -57,13 +57,13 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
         expires_at: exp,
         expires_in: 3600,
         token_type: 'bearer',
-        user: { id: 'u1', email: 'olejorgenbakken@users.noreply.github.com', aud: 'authenticated', role: 'authenticated' },
+        user: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' },
       }),
     )
   })
   await page.route('**/auth/v1/user**', (route) =>
     route.fulfill({
-      json: { id: 'u1', email: 'olejorgenbakken@users.noreply.github.com', aud: 'authenticated', role: 'authenticated' },
+      json: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' },
     }),
   )
   await page.route('**/rest/v1/rpc/dashboard_overview**', (route) =>
