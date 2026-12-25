@@ -31,6 +31,8 @@ Core rule (Ole): most data processing happens in Supabase, not in the frontend. 
 
 ## Current contracts
 
+The web app and the iPhone app (`ios/`) call the same RPCs. Update both clients when a contract changes, and keep already installed iPhone builds working.
+
 - `review_gmail_queue(p_status, p_search, p_limit, p_offset)` — server filters/searches/sorts (newest first) and paginates; frontend sends intent, renders rows. The underlying `app_private.gmail_review_queue` excludes terminal `other` classifications and retains unclassified or potentially relevant messages.
 - `decide_gmail_review(p_inbox_id, p_decision, p_approved_type, p_note)` — server validates and writes only the decision log.
 - `dashboard_overview()` — server aggregates counts and recent activity; exceptions count unresolved review-queue rows, not every low-confidence classification.

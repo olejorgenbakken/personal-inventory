@@ -7,6 +7,7 @@ classification in Supabase. Manual review exists only for exceptions.
 - **Stack:** React 19, TypeScript, Vite, Tailwind v4, shadcn/ui on Base UI,
   Geist visual language; Supabase (Postgres/Auth/Edge Functions/pg_cron);
   Vercel.
+- **iPhone:** native SwiftUI app in [ios/](ios/README.md).
 - **Production:** https://inventory.lmfaole.party
 - **Agents:** start with [AGENTS.md](AGENTS.md) — single source of truth.
   Machine index: [llms.txt](llms.txt).

@@ -5,6 +5,7 @@
 ## Start here
 - [AGENTS.md](AGENTS.md) — authoritative engineering, security, mobile-first, accessibility and AI-native operating contract.
 - [README.md](README.md) — product overview and local development.
+- [ios/README.md](ios/README.md) — native iPhone app: setup, login configuration and tests.
 
 ## Architecture and design
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — backend contracts, Supabase-first processing and AI platform direction.

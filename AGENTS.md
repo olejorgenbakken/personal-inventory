@@ -103,6 +103,7 @@ Node version is pinned in `.nvmrc`. CI must use `npm ci`, never `npm install`.
 - `src/`: application code
 - `src/lib/`: API and shared utilities
 - `src/components/ui/`: owned UI primitives
+- `ios/`: native SwiftUI iPhone app; setup and test commands in `ios/README.md`
 - `tests/`: Playwright and accessibility tests
 - `docs/ARCHITECTURE.md`: backend and data contracts
 - `docs/DESIGN-SYSTEM.md`: visual system and component conventions

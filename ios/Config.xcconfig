@@ -1,0 +1,7 @@
+// Only the publishable key belongs in the app. Never add secret or service-role keys.
+SUPABASE_HOST = ltmvtfwthmztbehpvgyn.supabase.co
+SUPABASE_PUBLISHABLE_KEY =
+DEVELOPMENT_TEAM =
+
+// Untracked overrides, copied from Local.xcconfig.example.
+#include? "Local.xcconfig"

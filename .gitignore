@@ -10,6 +10,14 @@ test-results
 playwright-report
 *.tsbuildinfo
 
+# iOS: the Xcode project and Info.plist are generated from ios/project.yml
+ios/*.xcodeproj
+ios/PersonalInventory/Info.plist
+ios/Local.xcconfig
+.build
+.swiftpm
+DerivedData
+
 # Local credentials, exports, and private key material
 .env.local
 .env.*.local
