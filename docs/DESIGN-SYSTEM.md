@@ -13,6 +13,17 @@ components. Interactive primitives with real behavior (dialog, tabs, button,
 input, separator) come from Base UI so focus trapping, keyboard navigation
 and ARIA wiring are handled by the primitive, not reimplemented.
 
+## Composition principles
+
+- **Content first:** use typography, spacing and alignment to establish hierarchy before adding containers or decoration.
+- **Cards are optional:** do not place every section in a card. Reserve cards for independent content groups, selectable items or surfaces that need clear separation.
+- **One clear focal point:** make the page purpose and primary action immediately apparent; keep secondary actions subordinate.
+- **Less, but complete:** remove duplicate labels, decorative icons, redundant dividers and repeated status copy. Do not remove information or controls users need to understand and complete a task.
+- **Progressive disclosure:** keep routine workflows simple and reveal advanced or infrequent options when requested.
+- **Restrained styling:** use tokens consistently; avoid one-off colors, gradients, shadows, radii and animations. Accent color communicates interaction or meaningful state.
+- **Functional components:** prefer existing primitives and variants. Add a new component or variant only when it captures a repeated pattern or meaningfully simplifies usage.
+- **Accessible by default:** visual restraint must preserve visible focus, clear labels, status feedback, keyboard operation and minimum touch targets.
+
 Rules that carry over: focus always visible (`--ring`), touch targets at
 least 44px (`min-h-11` / `size-11`), status never color-only, motion respects
 `prefers-reduced-motion`, and axe (WCAG 2A/AA) runs in the Playwright suite.

@@ -18,6 +18,17 @@ These standards are enforced where practical by CI and otherwise form the review
 - Keep data fetching and mutations in the API layer; components consume typed results.
 - Use stable keys, avoid index keys for reorderable collections, and avoid unnecessary state duplication.
 
+## Frontend simplicity and minimalism
+- Solve the user task with the fewest clear elements and steps; do not equate more UI with more capability.
+- Give each screen a clear information hierarchy and a primary action. Keep secondary actions visually quieter and avoid competing calls to action.
+- Prefer whitespace, typography and alignment to containers and decoration. Avoid wrapping every section or datum in a card; use surfaces only to express meaningful grouping, separation or interaction.
+- Remove redundant copy, labels, icons, badges, dividers and repeated status text. Every element should have a clear functional or informational purpose.
+- Use progressive disclosure for advanced settings and infrequent details without hiding essential content or common actions.
+- Keep colors, shadows, borders, radii and motion restrained and token-based. Accent color should signal interaction or meaningful state, not provide decoration.
+- Prefer established components and patterns over one-off variants. Add abstractions only when they reduce real duplication or complexity.
+- Review each UI change in context at mobile and desktop sizes. Check visual hierarchy, density, scanability and whether any element can be removed without reducing usability.
+- Minimalism is not an excuse to remove labels, focus indicators, accessible names, feedback, confirmation or sufficient hit areas.
+ 
 ## Mobile-first interaction
 - Start at 320 CSS px. Validate 320, 360, 390, 768 and 1280 px viewports.
 - Use content-first breakpoints, fluid containers and responsive grids. No fixed desktop canvas on mobile.
