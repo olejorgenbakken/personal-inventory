@@ -51,7 +51,10 @@ test('login screen reflows without horizontal overflow on narrow phones', async 
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }))
-    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+    expect(
+    dimensions.content,
+    `horizontal overflow at ${width}px`,
+  ).toBeLessThanOrEqual(dimensions.viewport)
     await expectNoAxeViolations(page)
   }
 })
@@ -117,7 +120,9 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
       ],
     }),
   )
-  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) => route.fulfill({ json: decided ? [] : [item] }))
+  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) =>
+    route.fulfill({ json: decided ? [] : [item] }),
+  )
   await page.route('**/rest/v1/rpc/decide_gmail_review**', (route) => {
     decided = true
     return route.fulfill({ json: [{ ...item, decision: 'approved', approved_type: 'travel' }] })
@@ -137,7 +142,10 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }))
-    expect(dimensions.content, `exceptions horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+    expect(
+      dimensions.content,
+      `exceptions horizontal overflow at ${width}px`,
+    ).toBeLessThanOrEqual(dimensions.viewport)
     await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
     await expect(page.locator('[class~="uppercase"]')).toHaveCount(0)
@@ -199,7 +207,9 @@ test('all authenticated screens reflow and remain accessible on mobile', async (
       ],
     }),
   )
-  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) => route.fulfill({ json: [item] }))
+  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) =>
+    route.fulfill({ json: [item] }),
+  )
 
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 })
@@ -212,7 +222,7 @@ test('all authenticated screens reflow and remain accessible on mobile', async (
     await expectNoAxeViolations(page)
 
     // Exceptions list and its filtering/search controls
-    await page.getByRole('button', { name: 'Unntak' }).click()
+    await page.getByRole('button', { name: 'Unntak', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Unntak som trenger deg' })).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
