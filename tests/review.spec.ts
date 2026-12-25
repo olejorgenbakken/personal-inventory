@@ -117,7 +117,9 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
       ],
     }),
   )
-  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) => route.fulfill({ json: decided ? [] : [item] }))
+  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) =>
+    route.fulfill({ json: decided ? [] : [item] }),
+  )
   await page.route('**/rest/v1/rpc/decide_gmail_review**', (route) => {
     decided = true
     return route.fulfill({ json: [{ ...item, decision: 'approved', approved_type: 'travel' }] })
@@ -137,7 +139,9 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }))
-    expect(dimensions.content, `exceptions horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+    expect(dimensions.content, `exceptions horizontal overflow at ${width}px`).toBeLessThanOrEqual(
+      dimensions.viewport,
+    )
     await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
     await expect(page.locator('[class~="uppercase"]')).toHaveCount(0)
@@ -229,7 +233,9 @@ test('all authenticated screens reflow and remain accessible on mobile', async (
   }
 })
 
-test('navigation uses real links with valid destinations and stays within strict viewport bounds', async ({ page }) => {
+test(
+  'navigation uses real links with valid destinations and stays within strict viewport bounds',
+  async ({ page }) => {
   await page.addInitScript(() => {
     const exp = Math.floor(Date.now() / 1000) + 3600
     localStorage.setItem(
@@ -245,7 +251,9 @@ test('navigation uses real links with valid destinations and stays within strict
     )
   })
   await page.route('**/auth/v1/user**', (route) =>
-    route.fulfill({ json: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' } }),
+    route.fulfill({
+      json: { id: 'u1', email: 'owner@example.invalid', aud: 'authenticated', role: 'authenticated' },
+    }),
   )
   await page.route('**/rest/v1/rpc/dashboard_overview**', (route) => route.fulfill({ json: [] }))
   await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) => route.fulfill({ json: [] }))
@@ -267,7 +275,10 @@ test('navigation uses real links with valid destinations and stays within strict
       await expect(page.getByRole('combobox', { name: 'Filtrer køen' })).toBeVisible()
     }
     await expectNoHorizontalOverflow(page, width)
-    const mainWidth = await page.locator('main').last().evaluate((element) => element.getBoundingClientRect().width)
+    const mainWidth = await page
+      .locator('main')
+      .last()
+      .evaluate((element) => element.getBoundingClientRect().width)
     if (width > 1024) expect(mainWidth, 'primary content width').toBeLessThanOrEqual(960)
     await expectMinimumTargetSize(page)
     await navigation.getByRole('link', { name: 'Oversikt' }).click()
