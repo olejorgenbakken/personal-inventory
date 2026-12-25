@@ -1,0 +1,63 @@
+# Engineering standards
+
+These standards are enforced where practical by CI and otherwise form the review contract. See [AGENTS.md](../AGENTS.md) for the authoritative policy.
+
+## Quality gates
+- Every pull request must pass lint, formatting, TypeScript, production build, end-to-end and accessibility checks.
+- Pin the Node major/minor through `.nvmrc`; use lockfile-based installs.
+- Keep dependency updates automated and review lockfile diffs.
+- Add tests for bugs before or alongside the fix. Prefer behavior-level tests over implementation-detail assertions.
+- Do not lower thresholds, skip suites or add broad lint/secret-scanner suppressions to make CI green.
+- CI uses least-privilege permissions, concurrency cancellation and immutable or reviewed third-party actions where feasible.
+
+## React and TypeScript
+- Keep components pure and render predictable. Avoid effects for derived state; derive values during render or memoize only when measurement justifies it.
+- Keep hooks unconditional and dependency arrays accurate.
+- Define explicit types for API boundaries and user-controlled input. Parse/validate unknown data before use.
+- Avoid `any`, `@ts-ignore`, unsafe casts and non-null assertions. Prefer discriminated unions for async and domain states.
+- Keep data fetching and mutations in the API layer; components consume typed results.
+- Use stable keys, avoid index keys for reorderable collections, and avoid unnecessary state duplication.
+
+## Mobile-first interaction
+- Start at 320 CSS px. Validate 320, 360, 390, 768 and 1280 px viewports.
+- Use content-first breakpoints, fluid containers and responsive grids. No fixed desktop canvas on mobile.
+- Avoid horizontal scrolling except for explicitly labelled, keyboard-accessible data regions.
+- Minimum interactive target: 44×44 CSS px; provide spacing between adjacent controls.
+- Ensure forms, dialogs, menus, tables and charts work with touch and narrow screens.
+- Do not hide essential information or actions behind hover, gestures or color-only indicators.
+
+## Accessibility
+- Target WCAG 2.2 AA.
+- Use semantic landmarks, one clear page-level heading, correctly nested headings, labels and native button/link semantics.
+- All functionality must work by keyboard; focus must be visible and never obscured by sticky UI.
+- Provide accessible names for icon-only controls, useful alt text, form error associations and live announcements for async status.
+- Maintain sufficient contrast, support 200% zoom/reflow, and respect `prefers-reduced-motion`.
+- Axe automation is a regression net, not proof of conformance. Manually review keyboard and screen-reader-critical flows.
+
+## Resilience and usability
+- Design loading, empty, error, success, offline/stale and disabled states.
+- Preserve user input after recoverable errors. Explain what happened and the next safe action.
+- Prevent duplicate submissions; make mutations idempotent where possible.
+- Destructive actions need clear consequence, confirmation and a recovery path where feasible.
+- Use optimistic UI only when rollback and conflict handling are defined.
+
+## AI-native architecture
+- Prefer deterministic logic; add models only for tasks where semantic inference is useful.
+- Keep model calls server-side. Validate structured outputs against runtime schemas before use.
+- Treat model output and retrieved content as untrusted. Defend against prompt injection and data exfiltration.
+- Scope tools to the task and separate read/write permissions. Require explicit confirmation for external or irreversible writes.
+- Bound context, payload size, retries, latency and spend. Add timeouts and graceful fallbacks.
+- Evaluate with versioned fixtures, adversarial examples and regression criteria before enabling user-facing behavior.
+- Use idempotency and audit trails for writes. Never execute model-generated SQL, shell or code.
+- Log operational metadata, not private raw content. Document retention and provider data handling.
+
+## Review checklist
+- [ ] Scope and acceptance criteria are clear.
+- [ ] No secrets, personal data or production exports in diff.
+- [ ] Types and validation cover trust boundaries.
+- [ ] Loading, empty, error and success states are handled.
+- [ ] Mobile layout works from 320 px; no accidental horizontal overflow.
+- [ ] Keyboard, focus, labels and contrast are reviewed.
+- [ ] Tests cover changed behavior and regressions.
+- [ ] AI use (if any) has evaluations, bounded context and safe tool permissions.
+- [ ] Docs and rollback notes are updated.

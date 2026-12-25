@@ -5,11 +5,11 @@ security boundaries live in `AGENTS.md`; this file is the detail.
 
 # Ambient computing
 
-Core value: most things happen in the background; Ole sees a dashboard and only handles exceptions.
+Core value: most things happen in the background; the user sees a dashboard and only handles exceptions.
 
 ## Dashboard RPC (live in Supabase)
 
-`dashboard_overview()` — SECURITY DEFINER, fixed search_path, EXECUTE only authenticated, requires auth email allowlist (olejorgenbakken@users.noreply.github.com), returns one row:
+`dashboard_overview()` — SECURITY DEFINER, fixed search_path, EXECUTE only authenticated, requires auth email allowlist (a configured account allowlist), returns one row:
 accounts, subscriptions, games, streaming, competitions, exceptions (bigint counts), recent_activity (jsonb [{label, at}]).
 Counts aggregated server-side in Supabase (accounts status<>'deleted', active subscriptions, kept games, streaming subscriptions, entered competitions; exceptions = review queue confidence <0.6); recent_activity from sync_runs. Created and verified 2026-12-25: anon and non-allowlisted authenticated blocked. Frontend only renders.
 
