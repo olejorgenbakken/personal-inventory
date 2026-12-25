@@ -187,7 +187,7 @@ async function collect(
   return {
     metrics,
     warnings,
-    recordsSeen: commits.length + pulls.length + issues.length + workflowRuns.length,
+    recordsSeen: commits.length + pulls.length + repositoryIssues.length + workflowRuns.length,
   }
 }
 
