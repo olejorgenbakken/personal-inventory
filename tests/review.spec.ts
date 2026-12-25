@@ -51,10 +51,7 @@ test('login screen reflows without horizontal overflow on narrow phones', async 
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }))
-    expect(
-      dimensions.content,
-      `horizontal overflow at ${width}px`,
-    ).toBeLessThanOrEqual(dimensions.viewport)
+    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
     await expectNoAxeViolations(page)
   }
 })
@@ -120,9 +117,7 @@ test('queue flow: filter, open item, approve', async ({ page }) => {
       ],
     }),
   )
-  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) =>
-    route.fulfill({ json: decided ? [] : [item] }),
-  )
+  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) => route.fulfill({ json: decided ? [] : [item] }))
   await page.route('**/rest/v1/rpc/decide_gmail_review**', (route) => {
     decided = true
     return route.fulfill({ json: [{ ...item, decision: 'approved', approved_type: 'travel' }] })
@@ -206,9 +201,7 @@ test('all authenticated screens reflow and remain accessible on mobile', async (
       ],
     }),
   )
-  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) =>
-    route.fulfill({ json: [item] }),
-  )
+  await page.route('**/rest/v1/rpc/review_gmail_queue**', (route) => route.fulfill({ json: [item] }))
 
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 })
