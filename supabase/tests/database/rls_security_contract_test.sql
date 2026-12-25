@@ -122,37 +122,29 @@ select is(
 );
 
 select lives_ok(
-  $$insert into pgtap_security_test.owner_records (owner_id, note)
-    values ('11111111-1111-4111-8111-111111111111', 'created by A')$$,
+  'insert into pgtap_security_test.owner_records (owner_id, note) values (''11111111-1111-4111-8111-111111111111'', ''created by A'')',
   'User A can insert a row owned by User A'
 );
 
 select throws_ok(
-  $$insert into pgtap_security_test.owner_records (owner_id, note)
-    values ('22222222-2222-4222-8222-222222222222', 'forged owner')$$,
+  'insert into pgtap_security_test.owner_records (owner_id, note) values (''22222222-2222-4222-8222-222222222222'', ''forged owner'')',
   '42501',
   null,
   'User A cannot insert a row owned by User B'
 );
 
 select lives_ok(
-  $$update pgtap_security_test.owner_records
-       set note = 'updated by A'
-     where id = 1$$,
+  'update pgtap_security_test.owner_records set note = ''updated by A'' where id = 1',
   'User A can update their own row'
 );
 
 select lives_ok(
-  $$update pgtap_security_test.owner_records
-       set note = 'unauthorized update'
-     where id = 2$$,
+  'update pgtap_security_test.owner_records set note = ''unauthorized update'' where id = 2',
   'User A cannot update User B row without an error'
 );
 
 select throws_ok(
-  $$update pgtap_security_test.owner_records
-       set owner_id = '22222222-2222-4222-8222-222222222222'
-     where id = 1$$,
+  'update pgtap_security_test.owner_records set owner_id = ''22222222-2222-4222-8222-222222222222'' where id = 1',
   '42501',
   null,
   'User A cannot transfer ownership of their row'
