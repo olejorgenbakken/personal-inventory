@@ -24,6 +24,13 @@ and ARIA wiring are handled by the primitive, not reimplemented.
 - **Functional components:** prefer existing primitives and variants. Add a new component or variant only when it captures a repeated pattern or meaningfully simplifies usage.
 - **Accessible by default:** visual restraint must preserve visible focus, clear labels, status feedback, keyboard operation and minimum touch targets.
 
+## Enforced conventions
+
+- Application source uses semantic Tailwind color utilities backed by CSS variables. Palette-specific utilities and arbitrary color values are rejected by `npm run check:ui`.
+- Avoid JSX inline styles and decorative gradient utilities. Extend the shared token system when a genuine design need arises.
+- Visible interactive targets must remain at least 44×44 CSS px; Playwright checks representative authenticated and unauthenticated flows.
+- Responsive overflow and automated axe checks run in CI. These are regression guards, not a substitute for visual, keyboard and assistive-technology review.
+
 Rules that carry over: focus always visible (`--ring`), touch targets at
 least 44px (`min-h-11` / `size-11`), status never color-only, motion respects
 `prefers-reduced-motion`, and axe (WCAG 2A/AA) runs in the Playwright suite.

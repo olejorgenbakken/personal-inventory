@@ -18,7 +18,7 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Base
   return (
     <BaseDialog.Backdrop
       data-slot="dialog-overlay"
-      className={cn('fixed inset-0 z-50 bg-black/60', className)}
+      className={cn('fixed inset-0 z-50 bg-overlay/60', className)}
       {...props}
     />
   )
