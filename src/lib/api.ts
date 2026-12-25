@@ -27,3 +27,9 @@ export async function decideReview(inboxId: string, decision: ReviewStatus, kind
   })
 }
 export type { ReviewItem }
+export async function fetchInventoryTables() {
+  return supabase!.rpc('inventory_tables')
+}
+export async function fetchTableRows(table: string, page: number) {
+  return supabase!.rpc('table_rows', { p_table: table, p_limit: 50, p_offset: page * 50 })
+}

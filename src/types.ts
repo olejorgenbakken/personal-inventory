@@ -27,3 +27,9 @@ export interface DashboardOverview {
   exceptions: number | null
   recent_activity: DashboardActivity[] | null
 }
+
+export interface InventoryTable {
+  table_name: string
+  kind: 'table' | 'view'
+  row_count: number
+}
