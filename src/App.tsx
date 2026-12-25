@@ -18,7 +18,6 @@ import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from './types'
 import { QUEUE_PAGE_SIZE, decideReview, fetchDashboardOverview, fetchReviewQueue } from './lib/api'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -212,11 +211,7 @@ export default function App() {
           <CardHeader className="gap-8">
             <Brand />
             <div className="flex flex-col gap-2">
-              <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Alt ditt, samlet.</h1>
-              <CardDescription>
-                Logg inn med Google, GitHub eller en engangslenke. Inventaret oppdateres i bakgrunnen. Du varsles bare
-                om unntak.
-              </CardDescription>
+              <h1 className="text-[28px] font-semibold leading-tight tracking-tight">Logg inn</h1>
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -318,6 +313,7 @@ export default function App() {
               )}
             >
               <Icon aria-hidden="true" className="size-4" /> {label}
+              {v === 'exceptions' && overview?.exceptions ? ` (${overview.exceptions})` : ''}
             </button>
           ))}
         </nav>
@@ -336,7 +332,7 @@ export default function App() {
         <header className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
-              {view === 'dashboard' ? 'Oversikt' : 'Unntak som trenger deg'}
+              {view === 'dashboard' ? 'Oversikt' : 'Unntak'}
             </h1>
           </div>
           <Button
@@ -353,10 +349,6 @@ export default function App() {
 
         {view === 'dashboard' ? (
           <section aria-label="Oversikt" className="mt-6 flex flex-col gap-6">
-            <p className="max-w-xl text-sm text-muted-foreground">
-              Det aller meste skjer i bakgrunnen — synk, klassifisering og oppdateringer. Her ser du status; bare lav
-              sikkerhet og unntak krever deg.
-            </p>
             {overviewMessage && (
               <Alert role="status">
                 <AlertCircle aria-hidden="true" className="size-5" />
@@ -385,7 +377,7 @@ export default function App() {
             </div>
             <div className="grid gap-3 lg:grid-cols-2">
               <Card className="px-4 py-4 shadow-none">
-                <h2 className="text-sm font-semibold">Siste bakgrunnsaktivitet</h2>
+                <h2 className="text-sm font-semibold">Aktivitet</h2>
                 {overview?.recent_activity?.length ? (
                   <ul className="mt-3 flex flex-col gap-2 text-sm text-muted-foreground">
                     {overview.recent_activity.map((a, i) => (
@@ -402,7 +394,7 @@ export default function App() {
                 )}
               </Card>
               <Card className="px-4 py-4 shadow-none">
-                <h2 className="text-sm font-semibold">Trenger oppmerksomhet</h2>
+                <h2 className="text-sm font-semibold">Unntak</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {overview?.exceptions
                     ? `${overview.exceptions} unntak venter på en beslutning.`
@@ -417,15 +409,7 @@ export default function App() {
         ) : (
           <>
             <section className="my-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <p className="text-sm text-muted-foreground">
-                  Bare lav sikkerhet og unntak havner her. Alt annet håndteres automatisk i bakgrunnen.
-                </p>
-                <span className="flex items-center gap-1.5 text-xs font-medium text-success">
-                  <ShieldCheck aria-hidden="true" className="size-3.5" /> Kun metadata · Ingen e-postinnhold eller
-                  vedlegg
-                </span>
-              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-2"></div>
               <p className="shrink-0 text-sm text-muted-foreground">Side {page + 1}</p>
             </section>
 
@@ -493,7 +477,7 @@ export default function App() {
                 </div>
               </Alert>
             ) : (
-              <section aria-label="Gjennomgangskø" className="mt-2">
+              <section aria-label="Gjennomgangskø" className="mt-2 min-h-56">
                 {loading ? (
                   <div className="flex min-h-56 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
                     <Spinner />
@@ -528,7 +512,9 @@ export default function App() {
                           {item.subject || '(Uten emne)'}
                         </span>
                         <span className="mt-1.5 flex flex-wrap items-center gap-2">
-                          <Badge variant="outline">{item.classification || 'Uklassifisert'}</Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {item.classification || 'Uklassifisert'}
+                          </span>
                           {item.confidence != null && (
                             <span className="font-mono text-xs text-muted-foreground">
                               {Math.round(item.confidence * 100)} % sikkerhet
@@ -558,13 +544,6 @@ export default function App() {
             )}
           </>
         )}
-        <footer className="mt-10 flex flex-wrap justify-between gap-3 text-xs text-muted-foreground">
-          <span>
-            <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-success align-middle" />
-            Gmail-synkronisering styres separat
-          </span>
-          <span className="font-mono">Metadata review · v0.1</span>
-        </footer>
       </main>
 
       <Dialog
