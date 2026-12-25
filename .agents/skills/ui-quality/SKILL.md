@@ -49,7 +49,10 @@ react-quality skills. Visual foundations: `docs/DESIGN-SYSTEM.md`.
 2. Inventory cards, badges, icons, shadows, borders, animations. Each
    element needs a one-sentence job; no job means removal.
 3. Reference real shipped products for density/type/spacing, not a
-   generic SaaS look.
+   generic SaaS look. Fixed reference set: Linear (list/detail density,
+   15px type), Vercel/Geist (dashboard restraint, this app's language),
+   Mobbin screens for the exact pattern being built (dashboard, list,
+   dialog, empty state). Name the reference pattern used in the PR.
 4. Remove first: unneeded card containment, restating badges/pills,
    decorative icons/shadows/gradients, narrating helper copy, purposeless
    motion. Rebuild hierarchy with type, spacing, alignment.

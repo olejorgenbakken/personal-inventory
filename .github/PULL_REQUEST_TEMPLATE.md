@@ -11,6 +11,12 @@
 - [ ] Ambient + Supabase-first: nothing manual or client-computed that
       belongs in the background / in Supabase
 
+## UI changes (delete if none)
+
+- [ ] Before/after screenshots attached (audit captures in CI artifact `ui-audit`)
+- [ ] Each removal explained in one sentence; functionality/routes/data unchanged
+- [ ] Reference pattern named (Linear / Geist / Mobbin screen)
+
 ## Notes
 
 <!-- Screenshots, risks, follow-ups, known limitations. -->
