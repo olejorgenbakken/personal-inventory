@@ -1,6 +1,6 @@
 ---
 name: ambient-computing
-description: Dashboard-first, background-first product design. Use for every feature: automate by default, surface only exceptions.
+description: Dashboard-first, background-first product design. Use when designing any feature, automation, notification or approval flow, to automate by default and surface only exceptions.
 ---
 
 # Ambient computing — core value

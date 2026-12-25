@@ -15,6 +15,8 @@
 - [docs/REPO-SETTINGS.md](docs/REPO-SETTINGS.md) — GitHub settings checklist.
 
 ## Agent procedures
+[docs/AI-AGENTS.md](docs/AI-AGENTS.md) — setup for Claude Code, Copilot and Codex.
+
 Task-specific workflows live in `.agents/skills/`: ambient-computing, supabase-first, ui-quality, ai-feature-engineering and verification.
 
 ## Commands

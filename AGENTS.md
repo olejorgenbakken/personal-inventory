@@ -88,6 +88,33 @@ This file is the authoritative operating contract for humans and coding agents. 
 - Make AI behavior observable, interruptible and gracefully degradable. Provide deterministic fallback paths when model services fail.
 - Keep task-specific procedures in `.agents/skills/`. Keep `llms.txt` as a navigation index, not a second policy source.
 
+## Generating code in this repository
+- Read the file you are changing, its callers and the nearest existing example first. Match that pattern; do not introduce a second one.
+- Check installed versions in `package.json` and read the types in `node_modules` or current official docs before using a library API. Do not rely on remembered signatures, especially for React 19, Tailwind v4, Base UI, Supabase and AI SDKs.
+- Never invent RPCs, columns, tokens, props or environment variables. If you cannot find a definition in the repository, say so.
+- Reproduce a bug with a failing test before fixing it. Fix the cause; do not silence types, lint or tests.
+- Run the narrowest relevant check while iterating and `npm run check` before finishing. Read failures in full, and report anything you could not run.
+- Finish the requested change without unrelated refactors. State assumptions, and ask only when a wrong guess would be costly or irreversible.
+
+### Skills
+Load the matching skill before starting. If your agent does not load skills automatically, read `.agents/skills/<name>/SKILL.md`.
+
+| Task | Skill |
+| --- | --- |
+| Feature, automation, notification or approval flow | `ambient-computing` |
+| Data, SQL migration, RPC, grants or Edge Function | `supabase-first` |
+| Screen, component, copy or styling | `ui-quality` |
+| Model, agent, embedding or retrieval feature | `ai-feature-engineering` |
+| Finishing or diagnosing a non-trivial change | `verification` |
+
+## Agent configuration
+Claude Code, Copilot and Codex share one set of instructions, skills and tools. Setup and rationale: `docs/AI-AGENTS.md`.
+- `AGENTS.md` is the only instruction file. Do not add `CLAUDE.md`, `.github/copilot-instructions.md` or per-tool copies.
+- Edit skills only in `.agents/skills/`; `.claude/skills` is a symlink to it.
+- MCP servers live in `.mcp.json` (Claude Code, Copilot CLI) and `.codex/config.toml` (Codex). Keep them identical, pin versions and commit no credentials.
+- Adding an MCP server that reaches private data or an external service is an integration and needs explicit authorization.
+- `npm run check:agents` enforces these rules and runs in `npm run check`.
+
 ## Change workflow
 1. Read this file and relevant architecture/skill docs before editing.
 2. Define the user problem, acceptance criteria, affected surfaces, failure states, privacy/security implications and verification plan for non-trivial work.
@@ -119,6 +146,8 @@ Node version is pinned in `.nvmrc`. CI must use `npm ci`, never `npm install`.
 - `docs/FRONTEND-STANDARDS.md`: detailed React, TypeScript, HTML semantics, mobile, accessibility, CSS, security and performance rules
 - `docs/DATABASE-STANDARDS.md`: PostgreSQL/Supabase schema, SQL, migrations, RLS, performance, testing and operations rules
 - `docs/REPO-SETTINGS.md`: GitHub settings requiring UI permissions
+- `docs/AI-AGENTS.md`: Claude Code, Copilot and Codex setup
+- `supabase/`: SQL migrations and Edge Functions
 - `.agents/skills/`: task-specific agent procedures
 - `llms.txt`: machine-readable repository index
 

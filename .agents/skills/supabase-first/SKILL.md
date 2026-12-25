@@ -1,6 +1,6 @@
 ---
 name: supabase-first
-description: Most data processing happens in Supabase, not the frontend. Use for every data feature.
+description: Keep data processing in Supabase, not the frontend. Use for any data feature, SQL migration, RPC, RLS or grant change, Edge Function, or change to src/lib/api.ts.
 ---
 
 # Supabase-first data processing — core rule
@@ -25,6 +25,24 @@ Ole's rule: the vast majority of data processing happens in Supabase. The fronte
 - One RPC per screen/use-case returning exactly what the screen renders; SECURITY DEFINER, fixed search_path, authenticated + email allowlist, metadata-only where applicable.
 - Paginate server-side; return total_count/has_more from Postgres when the UI needs them instead of counting rows in the client.
 - If a computation is missing server-side, add/extend the RPC (document it in docs/ARCHITECTURE.md) rather than computing it in React.
+
+## Migrations
+
+- Add a new `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql`; never edit one already on `main`. Not all live objects have a migration here, so do not assume the directory is the full schema. If a definition is missing, say so; do not guess it.
+- `create or replace` replaces the whole object. Start from its latest definition and preserve its authorization check. Changing an RPC's return columns requires drop and recreate, which also drops its grants.
+- New SECURITY DEFINER functions: `set search_path = ''` with schema-qualified names. Postgres grants EXECUTE to PUBLIC by default, so follow with `revoke all on function ... from public, anon` and grant only the roles that need it.
+- Browser-facing RPCs reject callers who fail the `auth.uid()` and account-allowlist check with errcode `42501`. Follow the existing check; do not copy personal identifiers into docs, tests or new files.
+- `app_private` tables: enable RLS, revoke from `public, anon, authenticated`, grant only what the server role needs. Views use `security_invoker = true`.
+- Keep migrations rerunnable where practical, and describe rollback in the PR. Never apply one to the live project without explicit authorization.
+
+## Changing a contract end to end
+
+Update together: migration → `docs/ARCHITECTURE.md` → `src/types.ts` → `src/lib/api.ts` → UI states → RPC mocks in `tests/review.spec.ts`. Keep the old browser client working until the new one is deployed.
+
+## Edge Functions
+
+- Deno runtime with pinned `npm:` specifiers; root ESLint/TypeScript/Vite dependencies do not apply. Follow `supabase/functions/collect-github-observability/index.ts`.
+- `npm run check` does not type-check or run migrations or Edge Functions. Report them as unverified unless you tested them separately.
 
 ## Check before shipping
 

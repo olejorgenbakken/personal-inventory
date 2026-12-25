@@ -1,0 +1,4 @@
+# Keep in sync with .mcp.json (enforced by npm run check:agents).
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@0.0.88", "--isolated", "--headless"]
