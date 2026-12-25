@@ -67,8 +67,8 @@ async function collect(
 ): Promise<{ metrics: Metric[]; warnings: string[] }> {
   const metrics: Metric[] = [];
   const warnings: string[] = [];
-  const base = repo.replace(/^\\/+|\\/+$/g, "");
-  if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(base)) {
+  const base = repo.replace(/^\/+|\/+$/g, "");
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(base)) {
     throw new Error("invalid_repository");
   }
   const queryWindow = `?since=${encodeURIComponent(
