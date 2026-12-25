@@ -80,16 +80,11 @@ async function collect(
     githubPages(`${base}/pulls?state=all&sort=updated&direction=desc`, token),
     githubPages(`${base}/issues?state=all&sort=updated&direction=desc`, token),
     (async () => {
-      const url = new URL(
-        `https://api.github.com/repos/${base}/actions/runs`,
-      );
+      const url = new URL(`https://api.github.com/repos/${base}/actions/runs`);
       url.searchParams.set("created", `>=${since.toISOString()}`);
       url.searchParams.set("per_page", "100");
       try {
-        const response = await githubGet<{ workflow_runs?: GitHubItem[] }>(
-          url,
-          token,
-        );
+        const response = await githubGet<{ workflow_runs?: GitHubItem[] }>(url, token);
         return response.workflow_runs ?? [];
       } catch (error) {
         warnings.push(
