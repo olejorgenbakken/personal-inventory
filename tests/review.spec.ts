@@ -14,6 +14,22 @@ test('login screen is accessible and sends magic link', async ({ page }) => {
   await page.getByLabel('E-postadresse').fill('ole@example.no')
   await page.getByRole('button', { name: 'Send innloggingslenke' }).click()
   await expect(page.getByRole('status')).toContainText('Innloggingslenke sendt')
+  await expect(page.getByRole('button', { name: 'Fortsett med Google' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Fortsett med GitHub' })).toBeVisible()
+})
+
+test('SSO buttons start Supabase OAuth for google and github', async ({ page }) => {
+  const providers: string[] = []
+  await page.route('**/auth/v1/authorize**', route => {
+    providers.push(new URL(route.request().url()).searchParams.get('provider') ?? '')
+    return route.fulfill({ status: 200, contentType: 'text/html', body: '<title>oauth</title>' })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Fortsett med Google' }).click()
+  await expect.poll(() => providers).toContain('google')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Fortsett med GitHub' }).click()
+  await expect.poll(() => providers).toContain('github')
 })
 
 test('queue flow: filter, open item, approve', async ({ page }) => {

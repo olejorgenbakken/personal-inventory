@@ -14,6 +14,7 @@ Private Gmail metadata review workspace built with React, TypeScript, Vite and S
 - The private `app_private` schema must remain unavailable to browser clients. The frontend must not query its tables directly.
 - Both review RPCs are intended for authenticated sessions and enforce the allowlisted account `olejorgenbakken@gmail.com`. Anonymous execution is not granted.
 - Magic-link sign-in uses `shouldCreateUser: false`; the frontend must not provision new accounts.
+- SSO: Google and GitHub via Supabase Auth (`signInWithOAuth`, redirect to site origin). Providers must be enabled in Supabase Dashboard → Authentication → Providers with their OAuth client ID/secret (server-side only), and redirect URLs allowlisted in Authentication → URL Configuration: production `https://personal-inventory-sepia.vercel.app`, preview `https://personal-inventory-git-feat-gmail-review-frontend-oj-4a6b.vercel.app` (plus `https://*-oj-4a6b.vercel.app/**` if wildcard previews are wanted), and `http://localhost:5173`. Provider callback URL is `https://ltmvtfwthmztbehpvgyn.supabase.co/auth/v1/callback`. The RPC email allowlist remains authoritative regardless of sign-in method.
 - Gmail and Calendar synchronization are separate and remain disabled until explicitly configured.
 
 ## Review API
