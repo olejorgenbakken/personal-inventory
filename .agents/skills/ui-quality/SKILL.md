@@ -48,6 +48,10 @@ react-quality skills. Visual foundations: `docs/DESIGN-SYSTEM.md`.
 - Thin frontend: RPC parameters for intent, render server-shaped data
   (supabase-first skill). Typed API boundaries, exhaustive unions, stable
   keys, defensive handling of null/malformed API values.
+- Base UI, not Radix: compose with the `render` prop, not `asChild`. Read the
+  existing primitive in `src/components/ui/` before using or adding one.
+- Do not grow `src/App.tsx` with new screens; put a new screen in its own
+  module and keep Supabase calls in `src/lib/`.
 - No effects for derived state, no speculative memoization, no new
   dependency without concrete value. Extract components by responsibility,
   not by line count.

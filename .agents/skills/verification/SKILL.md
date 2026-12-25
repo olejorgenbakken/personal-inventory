@@ -1,6 +1,6 @@
 ---
 name: verification
-description: Verify user-facing features across UI, API, data, accessibility, and deployment boundaries with explicit evidence.
+description: Verify changes across UI, API, data, accessibility, and deployment boundaries with explicit evidence. Use before declaring any non-trivial change done, or when diagnosing behavior.
 ---
 
 # Verification skill
@@ -20,6 +20,14 @@ Translate the user story into observable acceptance criteria. Identify the exact
 5. Loading, empty, filtered-empty, error, retry, and mutation states.
 6. Network requests and console errors. Confirm no private tables or secrets are accessed from the client.
 7. Deployment environment and commit identity when deployed.
+
+## Browser checks
+
+- `npm run test:e2e` builds the app and mocks Supabase. Run one case with `npm run test:e2e -- --project=mobile -g "<test name>"`. If Chromium is missing, run `npx playwright install chromium`.
+- Use the Node version in `.nvmrc`. On Node 26, the pinned Playwright version can hang without output; no output is not a pass.
+- Tests must not reach the live project. Mock every RPC a flow calls with `page.route`, using synthetic data, as in `tests/review.spec.ts`.
+- For exploratory checks use the Playwright MCP server, or the agent's built-in browser. Open only the local app, at 320 and 1280 px, and check the console and network. Never sign in with a real account.
+- Turn a bug found while exploring into a Playwright test.
 
 ## Evidence
 

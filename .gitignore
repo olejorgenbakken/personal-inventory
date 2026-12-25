@@ -22,3 +22,8 @@ credentials*.json
 secrets*.json
 *.tfstate
 *.tfstate.backup
+
+# Local agent state
+.playwright-mcp/
+.claude/settings.local.json
+.claude/worktrees/

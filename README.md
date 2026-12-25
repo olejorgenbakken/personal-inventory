@@ -9,7 +9,8 @@ classification in Supabase. Manual review exists only for exceptions.
   Vercel.
 - **Production:** https://inventory.lmfaole.party
 - **Agents:** start with [AGENTS.md](AGENTS.md) — single source of truth.
-  Machine index: [llms.txt](llms.txt).
+  Machine index: [llms.txt](llms.txt). Tool setup:
+  [docs/AI-AGENTS.md](docs/AI-AGENTS.md).
 
 ## Develop
 
@@ -17,7 +18,7 @@ classification in Supabase. Manual review exists only for exceptions.
 cp .env.example .env.local   # Supabase URL + publishable key only
 npm ci
 npm run dev
-npm run check                # lint + format + typecheck + build
+npm run check                # lint + conventions + format + typecheck + build
 npm run test:e2e             # Playwright + axe, Supabase mocked
 ```
 
