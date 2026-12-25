@@ -49,11 +49,50 @@ async function collectFiles(directory) {
   return nested.flat()
 }
 
+const scopedPatterns = [
+  {
+    pattern: /\bshadow-(?!none\b)[a-z]+/g,
+    allow: ['src/components/ui/dialog.tsx'],
+    message: 'No decorative shadows; hierarchy comes from spacing and type. Dialog elevation is the only exception.',
+  },
+  {
+    pattern: /\brounded-full\b/g,
+    allow: ['src/components/ui/badge.tsx', 'src/components/ui/avatar.tsx'],
+    message: 'Pills are reserved for badges/avatars; do not pill-shape ordinary controls or labels.',
+  },
+  {
+    pattern: /\banimate-(?!spin\b|pulse\b)[a-z-]+/g,
+    allow: [],
+    message: 'Animation only for loading (spin/pulse); no decorative motion.',
+  },
+  {
+    pattern: /\bBadge\b/g,
+    allow: ['src/components/ui/badge.tsx'],
+    message: 'Badges only for genuine exceptions; do not label ordinary content.',
+  },
+]
+
 const files = await collectFiles(sourceRoot)
 const violations = []
 
 for (const file of files) {
   const content = await readFile(file, 'utf8')
+  for (const { pattern, message, allow } of scopedPatterns) {
+    if (allow.includes(file)) continue
+    for (const match of content.matchAll(pattern)) {
+      const line = content.slice(0, match.index).split('\n').length
+      violations.push(`${file}:${line}: ${message}`)
+    }
+  }
+  let cardDepth = 0
+  for (const match of content.matchAll(/<Card(?:\s|>)|<\/Card>/g)) {
+    cardDepth += match[0].startsWith('</') ? -1 : 1
+    if (cardDepth > 1) {
+      const line = content.slice(0, match.index).split('\n').length
+      violations.push(`${file}:${line}: Nested cards are not permitted; use spacing and typography.`)
+      break
+    }
+  }
   for (const { pattern, message } of forbiddenPatterns) {
     for (const match of content.matchAll(pattern)) {
       const line = content.slice(0, match.index).split('\n').length

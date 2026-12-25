@@ -41,6 +41,25 @@ react-quality skills. Visual foundations: `docs/DESIGN-SYSTEM.md`.
   logo instead of its name where a logo is available.
 - Critique the finished screen, then delete more before shipping.
 
+## Subtraction audit (before any UI change)
+
+1. Screenshot every page/state (empty, loading, error, populated) —
+   `tests/ui-audit.spec.ts` captures them with an element inventory and
+   budgets; run it before and after.
+2. Inventory cards, badges, icons, shadows, borders, animations. Each
+   element needs a one-sentence job; no job means removal.
+3. Reference real shipped products for density/type/spacing, not a
+   generic SaaS look.
+4. Remove first: unneeded card containment, restating badges/pills,
+   decorative icons/shadows/gradients, narrating helper copy, purposeless
+   motion. Rebuild hierarchy with type, spacing, alignment.
+5. Never change functionality, routes, data or copy meaning in a
+   subtraction pass. Work one screen at a time, explain each removal.
+6. Deterministic enforcement: `npm run check:ui` rejects shadows
+   (dialog excepted), pills outside badge/avatar, decorative animation,
+   Badge use in screens, and nested cards. Budgets in the audit spec
+   fail CI when a screen grows clutter back.
+
 ## Typography
 
 - Hierarchy from spacing and proximity first, then size/weight/color;
