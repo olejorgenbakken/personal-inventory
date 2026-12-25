@@ -84,7 +84,9 @@ async function collect(
       url.searchParams.set('created', `>=${since.toISOString()}`);
       url.searchParams.set('per_page', '100');
       try {
-        const response = await githubGet<{ workflow_runs?: GitHubItem[] }>(url, token);
+        const response = await githubGet<{
+          workflow_runs?: GitHubItem[];
+        }>(url, token);
         return response.workflow_runs ?? [];
       } catch (error) {
         warnings.push(
