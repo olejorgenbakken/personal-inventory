@@ -104,7 +104,10 @@ test('exception page obeys strict mobile, width, target-size and link rules', as
     await expect(page.getByRole('searchbox', { name: 'Søk avsender eller emne' })).toBeVisible()
     await expectNoHorizontalOverflow(page, width)
 
-    const mainWidth = await page.locator('main').last().evaluate((element) => element.getBoundingClientRect().width)
+    const mainWidth = await page
+      .locator('main')
+      .last()
+      .evaluate((element) => element.getBoundingClientRect().width)
     if (width > 1024) expect(mainWidth, 'primary content width').toBeLessThanOrEqual(960)
     await expectMinimumTargetSize(page)
     await expectNoAxeViolations(page)
