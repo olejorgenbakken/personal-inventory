@@ -25,12 +25,7 @@ function normalized(path) {
 
 for (const file of await collect(sourceRoot)) {
   const filePath = normalized(file)
-  const source = ts.createSourceFile(
-    file,
-    await readFile(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  )
+  const source = ts.createSourceFile(file, await readFile(file, 'utf8'), ts.ScriptTarget.Latest, true)
   const inspectModule = (moduleName, line) => {
     if (!moduleName) return
     const resolved = moduleName.startsWith('.')
@@ -64,10 +59,7 @@ for (const file of await collect(sourceRoot)) {
       node.moduleSpecifier &&
       ts.isStringLiteral(node.moduleSpecifier)
     ) {
-      inspectModule(
-        node.moduleSpecifier.text,
-        source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
-      )
+      inspectModule(node.moduleSpecifier.text, source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1)
     }
     if (
       ts.isCallExpression(node) &&
@@ -75,10 +67,7 @@ for (const file of await collect(sourceRoot)) {
       node.arguments[0] &&
       ts.isStringLiteral(node.arguments[0])
     ) {
-      inspectModule(
-        node.arguments[0].text,
-        source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
-      )
+      inspectModule(node.arguments[0].text, source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1)
     }
     ts.forEachChild(node, visit)
   }
