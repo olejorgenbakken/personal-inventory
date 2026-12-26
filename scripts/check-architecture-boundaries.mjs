@@ -28,9 +28,7 @@ for (const file of await collect(sourceRoot)) {
   const source = ts.createSourceFile(file, await readFile(file, 'utf8'), ts.ScriptTarget.Latest, true)
   const inspectModule = (moduleName, line) => {
     if (!moduleName) return
-    const resolved = moduleName.startsWith('.')
-      ? resolve(dirname(file), moduleName)
-      : null
+    const resolved = moduleName.startsWith('.') ? resolve(dirname(file), moduleName) : null
     const target = resolved ? normalized(resolved) : moduleName
 
     if (moduleName === '@supabase/supabase-js' && filePath !== 'lib/supabase.ts') {
