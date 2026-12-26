@@ -43,15 +43,29 @@ function formatValue(key: string, value: unknown, row: Row): string {
   return String(value)
 }
 
-function EntityCard({ table, row, onOpen }: { table: string; row: Row; onOpen: () => void }) {
+function EntityCard({
+  table,
+  row,
+  onOpen,
+}: {
+  table: string
+  row: Row
+  onOpen: () => void
+}) {
   const cfg = tableConfig[table]
-  const title = pick(row, cfg?.title) ?? heuristic(row, ['title', 'name', 'service', 'domain']) ?? 'Uten tittel'
+  const title =
+    pick(row, cfg?.title) ??
+    heuristic(row, ['title', 'name', 'service', 'domain']) ??
+    'Uten tittel'
   const subtitle = (cfg?.subtitle ?? [])
     .map((f) => pick(row, [f]))
     .filter(Boolean)
     .join(' · ')
-  const image = pick(row, cfg?.image) ?? heuristic(row, ['image', 'cover', 'poster', 'photo', 'picture', 'header'])
-  const description = pick(row, cfg?.description) ?? heuristic(row, ['description', 'overview', 'notes'])
+  const image =
+    pick(row, cfg?.image) ??
+    heuristic(row, ['image', 'cover', 'poster', 'photo', 'picture', 'header'])
+  const description =
+    pick(row, cfg?.description) ?? heuristic(row, ['description', 'overview', 'notes'])
   const meta = (
     cfg?.meta ??
     Object.keys(row)
@@ -151,7 +165,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
           else setRows((data ?? []) as Row[])
         })
         .catch(() => {
-          if (active) setRowMessage('Kunne ikke hente innhold. Kontroller tilkoblingen og prøv igjen.')
+          if (active) {
+            setRowMessage('Kunne ikke hente innhold. Kontroller tilkoblingen og prøv igjen.')
+          }
         })
         .finally(() => {
           if (active) setLoadingRows(false)
@@ -209,7 +225,11 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
         ) : rowMessage ? (
           <div className="mt-4 flex flex-wrap items-center gap-3" role="alert">
             <p>{rowMessage}</p>
-            <Button variant="outline" className="min-h-11" onClick={() => setRetryToken((value) => value + 1)}>
+            <Button
+              variant="outline"
+              className="min-h-11"
+              onClick={() => setRetryToken((value) => value + 1)}
+            >
               Prøv igjen
             </Button>
           </div>
@@ -218,16 +238,31 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
         ) : (
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {rows.map((row, i) => (
-              <EntityCard key={String(row.id ?? i)} table={selected} row={row} onOpen={() => setDetail(row)} />
+              <EntityCard
+                key={String(row.id ?? i)}
+                table={selected}
+                row={row}
+                onOpen={() => setDetail(row)}
+              />
             ))}
           </div>
         )}
         <nav aria-label="Sider" className="mt-4 flex justify-between">
-          <Button variant="outline" className="min-h-11" disabled={page === 0} onClick={() => setPage(page - 1)}>
+          <Button
+            variant="outline"
+            className="min-h-11"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+          >
             Forrige
           </Button>
           <span className="self-center text-sm text-muted-foreground">Side {page + 1}</span>
-          <Button variant="outline" className="min-h-11" disabled={rows.length < 50} onClick={() => setPage(page + 1)}>
+          <Button
+            variant="outline"
+            className="min-h-11"
+            disabled={rows.length < 50}
+            onClick={() => setPage(page + 1)}
+          >
             Neste
           </Button>
         </nav>
@@ -254,7 +289,12 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
                       <dt className="text-muted-foreground">{fieldLabels[k] ?? k}</dt>
                       <dd className="max-w-64 text-right break-words">
                         {/^https?:\/\//.test(String(v)) && !/image|cover|photo|picture/.test(k) ? (
-                          <a className="text-accent-text underline" href={String(v)} target="_blank" rel="noreferrer">
+                          <a
+                            className="text-accent-text underline"
+                            href={String(v)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
                             Åpne lenke
                           </a>
                         ) : (
