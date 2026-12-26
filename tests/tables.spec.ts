@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('tables overview lists tables and opens rows', async ({ page }) => {
+test('tables overview lists tables and opens rows with a loading state', async ({ page }) => {
   await page.addInitScript(() => {
     const exp = Math.floor(Date.now() / 1000) + 3600
     localStorage.setItem(
@@ -29,16 +29,18 @@ test('tables overview lists tables and opens rows', async ({ page }) => {
       ],
     }),
   )
-  await page.route('**/rest/v1/rpc/table_rows**', (r) =>
-    r.fulfill({
+  await page.route('**/rest/v1/rpc/table_rows**', async (r) => {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await r.fulfill({
       json: [
         { service: 'GitHub', username: 'olejorgenbakken', status: 'active', image_url: 'https://example.com/gh.png' },
       ],
-    }),
-  )
+    })
+  })
   await page.goto('/tabeller')
   await expect(page.getByRole('heading', { level: 1, name: 'Tabeller' })).toBeVisible()
   await expect(page.getByText('387')).toBeVisible()
   await page.getByRole('button', { name: /Kontoer/ }).click()
+  await expect(page.getByRole('status', { name: 'Laster innhold' })).toBeVisible()
   await expect(page.getByText('GitHub')).toBeVisible()
 })
