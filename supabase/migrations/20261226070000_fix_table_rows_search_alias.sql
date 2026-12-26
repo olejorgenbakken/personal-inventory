@@ -32,20 +32,35 @@ begin
     raise exception 'unknown table' using errcode = '22023';
   end if;
 
-  execute format(
-    'select coalesce(jsonb_agg(to_jsonb(row_data)), ''[]''::jsonb)
-       from (
-         select source.*
-         from public.%I as source
-         where ($1 is null or to_jsonb(source)::text ilike ''%%'' || $1 || ''%%'')
-         limit %s offset %s
-       ) as row_data',
-    p_table,
-    least(greatest(coalesce(p_limit, 50), 1), 200),
-    greatest(coalesce(p_offset, 0), 0)
-  )
-  into result
-  using nullif(btrim(coalesce(p_search, '')), '');
+  if nullif(btrim(coalesce(p_search, '')), '') is null then
+    execute format(
+      'select coalesce(jsonb_agg(to_jsonb(row_data)), ''[]''::jsonb)
+         from (
+           select source.*
+           from public.%I as source
+           limit %s offset %s
+         ) as row_data',
+      p_table,
+      least(greatest(coalesce(p_limit, 50), 1), 200),
+      greatest(coalesce(p_offset, 0), 0)
+    )
+    into result;
+  else
+    execute format(
+      'select coalesce(jsonb_agg(to_jsonb(row_data)), ''[]''::jsonb)
+         from (
+           select source.*
+           from public.%I as source
+           where to_jsonb(source)::text ilike ''%%'' || $1 || ''%%''
+           limit %s offset %s
+         ) as row_data',
+      p_table,
+      least(greatest(coalesce(p_limit, 50), 1), 200),
+      greatest(coalesce(p_offset, 0), 0)
+    )
+    into result
+    using btrim(p_search);
+  end if;
 
   return result;
 end;
