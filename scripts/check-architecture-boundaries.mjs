@@ -23,7 +23,12 @@ function normalized(path) {
 
 for (const file of await collect(sourceRoot)) {
   const filePath = normalized(file)
-  const source = ts.createSourceFile(file, await readFile(file, 'utf8'), ts.ScriptTarget.Latest, true)
+  const source = ts.createSourceFile(
+    file,
+    await readFile(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  )
   const inspectModule = (moduleName, line) => {
     if (!moduleName) return
     const resolved = moduleName.startsWith('.')
@@ -37,8 +42,10 @@ for (const file of await collect(sourceRoot)) {
     if ((target === 'lib/supabase' || target === 'lib/supabase.ts') && filePath !== 'lib/api.ts') {
       violations.push(`${filePath}:${line}: Import the typed API layer; do not access the Supabase client directly.`)
     }
-    if ((filePath.startsWith('screens/') || filePath.startsWith('components/')) &&
-        (target === 'lib/supabase' || target === 'lib/supabase.ts')) {
+    if (
+      (filePath.startsWith('screens/') || filePath.startsWith('components/')) &&
+      (target === 'lib/supabase' || target === 'lib/supabase.ts')
+    ) {
       violations.push(`${filePath}:${line}: UI modules cannot bypass src/lib/api.ts.`)
     }
     if (filePath.startsWith('components/') && (target === 'lib/api' || target === 'lib/api.ts')) {
@@ -50,13 +57,26 @@ for (const file of await collect(sourceRoot)) {
   }
 
   function visit(node) {
-    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-        node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
-      inspectModule(node.moduleSpecifier.text, source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1)
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      inspectModule(
+        node.moduleSpecifier.text,
+        source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+      )
     }
-    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-        node.arguments[0] && ts.isStringLiteral(node.arguments[0])) {
-      inspectModule(node.arguments[0].text, source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1)
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments[0] &&
+      ts.isStringLiteral(node.arguments[0])
+    ) {
+      inspectModule(
+        node.arguments[0].text,
+        source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+      )
     }
     ts.forEachChild(node, visit)
   }
