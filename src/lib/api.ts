@@ -6,8 +6,15 @@ import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from '
 // The frontend passes user intent as parameters and renders what returns.
 export const QUEUE_PAGE_SIZE = 50
 
+function getSupabase() {
+  if (!supabase) {
+    throw new Error('Supabase is not configured')
+  }
+  return supabase
+}
+
 export async function fetchReviewQueue(filter: string, search: string, page: number) {
-  return supabase!.rpc('review_gmail_queue', {
+  return getSupabase().rpc('review_gmail_queue', {
     p_status: filter,
     p_search: search || null,
     p_limit: QUEUE_PAGE_SIZE,
@@ -15,7 +22,7 @@ export async function fetchReviewQueue(filter: string, search: string, page: num
   })
 }
 export async function fetchDashboardOverview() {
-  const { data, error } = await supabase!.rpc('dashboard_overview')
+  const { data, error } = await getSupabase().rpc('dashboard_overview')
   return { overview: (Array.isArray(data) ? data[0] : data) as DashboardOverview | null, error }
 }
 export async function decideReview(inboxId: string, decision: ReviewStatus, kind: ApprovedType, note: string) {
