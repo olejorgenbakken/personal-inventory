@@ -148,7 +148,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
         if (error) {
           setTableMessage('Kunne ikke hente tabeller. Prøv å oppdatere.')
         }
-        else setTables((data ?? []) as InventoryTable[])
+        else {
+          setTables((data ?? []) as InventoryTable[])
+        }
       })
       .catch(() => {
         if (active) {
@@ -184,7 +186,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
           if (error) {
             setRowMessage('Kunne ikke hente innhold. Prøv igjen.')
           }
-          else setRows((data ?? []) as Row[])
+          else {
+            setRows((data ?? []) as Row[])
+          }
         })
         .catch(() => {
           if (active) {
