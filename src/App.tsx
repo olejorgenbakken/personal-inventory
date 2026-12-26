@@ -176,21 +176,28 @@ export default function App() {
       return
     }
     setLoading(true)
-    const { data, error: rpcError } = await fetchReviewQueue(filter, debouncedSearch, page)
-    if (rpcError) {
+    try {
+      const { data, error: rpcError } = await fetchReviewQueue(filter, debouncedSearch, page)
+      if (rpcError) {
+        setApiReady(false)
+        setApiMessage(
+          'Review-API-et er ikke klart. Ingen direkte tilgang til private tabeller blir forsøkt. ' + rpcError.message,
+        )
+        setItems([])
+      } else {
+        setApiReady(true)
+        setApiMessage('')
+        const rows = (data ?? []) as ReviewItem[]
+        setItems(rows)
+        setHasMore(rows[0]?.has_more ?? rows.length === QUEUE_PAGE_SIZE)
+      }
+    } catch {
       setApiReady(false)
-      setApiMessage(
-        'Review-API-et er ikke klart. Ingen direkte tilgang til private tabeller blir forsøkt. ' + rpcError.message,
-      )
+      setApiMessage('Kunne ikke hente gjennomgangskøen. Kontroller tilkoblingen og prøv igjen.')
       setItems([])
-    } else {
-      setApiReady(true)
-      setApiMessage('')
-      const rows = (data ?? []) as ReviewItem[]
-      setItems(rows)
-      setHasMore(rows[0]?.has_more ?? rows.length === QUEUE_PAGE_SIZE)
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }, [filter, debouncedSearch, page, session])
 
   useEffect(() => {
@@ -200,17 +207,22 @@ export default function App() {
     if (!supabase || !session) {
       return
     }
-    void fetchDashboardOverview().then(({ overview: data, error: rpcError }) => {
-      if (rpcError) {
+    void fetchDashboardOverview()
+      .then(({ overview: data, error: rpcError }) => {
+        if (rpcError) {
+          setOverview(null)
+          setOverviewMessage(
+            'Oversikts-API-et er ikke aktivert ennå. Bakgrunnsdata vises når dashboard_overview er på plass.',
+          )
+        } else {
+          setOverview(data)
+          setOverviewMessage('')
+        }
+      })
+      .catch(() => {
         setOverview(null)
-        setOverviewMessage(
-          'Oversikts-API-et er ikke aktivert ennå. Bakgrunnsdata vises når dashboard_overview er på plass.',
-        )
-      } else {
-        setOverview(data)
-        setOverviewMessage('')
-      }
-    })
+        setOverviewMessage('Kunne ikke hente oversikten. Kontroller tilkoblingen og prøv igjen.')
+      })
   }, [session])
 
   async function signIn(event: FormEvent) {
