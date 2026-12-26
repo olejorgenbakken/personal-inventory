@@ -213,7 +213,7 @@ export default function App() {
     void loadQueue()
   }, [loadQueue])
   useEffect(() => {
-    if (!supabase || !session) {
+    if (!isSupabaseConfigured || !session) {
       return
     }
     void fetchDashboardOverview()
