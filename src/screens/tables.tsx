@@ -194,7 +194,11 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
           />
         </div>
         {loadingRows ? (
-          <div role="status" aria-label="Laster innhold" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div
+            role="status"
+            aria-label="Laster innhold"
+            className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+          >
             {Array.from({ length: 6 }, (_, i) => (
               <div key={i} aria-hidden="true" className="min-h-36 rounded-lg bg-muted" />
             ))}
@@ -278,7 +282,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
         />
       </div>
       {loadingTables ? (
-        <p role="status" className="mt-4 text-muted-foreground">Laster tabeller …</p>
+        <p role="status" className="mt-4 text-muted-foreground">
+          Laster tabeller …
+        </p>
       ) : tableMessage ? (
         <div className="mt-4 flex flex-wrap items-center gap-3" role="alert">
           <p>{tableMessage}</p>
@@ -287,8 +293,8 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
           </Button>
         </div>
       ) : (
-      <ul className="mt-2 divide-y">
-        {visible.map((t) => (
+        <ul className="mt-2 divide-y">
+          {visible.map((t) => (
           <li key={t.table_name}>
             <button
               type="button"
@@ -303,8 +309,8 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
               <span className="text-sm tabular-nums text-muted-foreground">{t.row_count.toLocaleString('nb-NO')}</span>
             </button>
           </li>
-        ))}
-      </ul>
+          ))}
+        </ul>
       )}
     </section>
   )
