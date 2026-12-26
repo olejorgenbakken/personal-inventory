@@ -95,3 +95,11 @@ These standards are enforced where practical by CI and otherwise form the review
 - [ ] Tests cover changed behavior and regressions.
 - [ ] AI use (if any) has evaluations, bounded context and safe tool permissions.
 - [ ] Docs and rollback notes are updated.
+
+
+## Local pre-commit and pre-push verification
+
+- Install repository hooks with `./scripts/setup-git-hooks.sh` after installing Gitleaks.
+- The pre-commit hook runs Gitleaks against staged content and the complete `npm run check` suite (lint, deterministic guards, Prettier, TypeScript and production build).
+- The pre-push hook runs the complete Playwright desktop/mobile/accessibility suite. If outgoing commits change `supabase/`, it also runs the local Supabase pgTAP suite.
+- These hooks mirror CI's main quality gates and prevent avoidable formatting or browser-test failures from being discovered only after pushing. CI remains authoritative and hooks can be bypassed locally.
