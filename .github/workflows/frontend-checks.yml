@@ -29,10 +29,6 @@ jobs:
         run: npm ci
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
-      - name: Capture canonical Prettier formatting for table screen
-        run: |
-          npx prettier --write src/screens/tables.tsx
-          git diff -- src/screens/tables.tsx
       - name: Run lint, format, type and build checks
         run: npm run check
 
