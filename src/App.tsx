@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import type { Session } from '@supabase/supabase-js'
 import {
   AlertCircle,
   Check,
@@ -15,9 +14,20 @@ import {
   Table2,
   X,
 } from 'lucide-react'
-import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from './types'
-import { QUEUE_PAGE_SIZE, decideReview, fetchDashboardOverview, fetchReviewQueue } from './lib/api'
+import {
+  QUEUE_PAGE_SIZE,
+  decideReview,
+  fetchDashboardOverview,
+  fetchReviewQueue,
+  getAuthSession,
+  isSupabaseConfigured,
+  requestSignInLink,
+  signInWithProvider as authenticateWithProvider,
+  signOut,
+  subscribeToAuthState,
+  type AuthSession,
+} from './lib/api'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -73,7 +83,7 @@ function Spinner() {
 }
 
 export default function App() {
-  const [session, setSession] = useState<Session | null>(null)
+  const [session, setSession] = useState<AuthSession | null>(null)
   const [checking, setChecking] = useState(true)
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
@@ -125,11 +135,19 @@ export default function App() {
     setView(v)
   }
   useEffect(() => {
-    if (view !== 'exceptions') return
+    if (view !== 'exceptions') {
+      return
+    }
     const params = new URLSearchParams()
-    if (filter !== 'pending') params.set('filter', filter)
-    if (debouncedSearch) params.set('q', debouncedSearch)
-    if (page > 0) params.set('side', String(page + 1))
+    if (filter !== 'pending') {
+      params.set('filter', filter)
+    }
+    if (debouncedSearch) {
+      params.set('q', debouncedSearch)
+    }
+    if (page > 0) {
+      params.set('side', String(page + 1))
+    }
     const query = params.toString()
     window.history.replaceState(null, '', query ? `/unntak?${query}` : '/unntak')
   }, [view, filter, debouncedSearch, page])
@@ -137,15 +155,21 @@ export default function App() {
   const [overviewMessage, setOverviewMessage] = useState('')
 
   useEffect(() => {
-    if (!supabase) {
+    if (!isSupabaseConfigured) {
       setChecking(false)
       return
     }
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setChecking(false)
-    })
-    const { data } = supabase.auth.onAuthStateChange((_event, value) => setSession(value))
+    void getAuthSession()
+      .then(({ data }) => {
+        setSession(data.session)
+      })
+      .catch(() => {
+        setError('Kunne ikke kontrollere innloggingsstatus. Prøv å laste siden på nytt.')
+      })
+      .finally(() => {
+        setChecking(false)
+      })
+    const { data } = subscribeToAuthState(setSession)
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -157,67 +181,88 @@ export default function App() {
     return () => clearTimeout(t)
   }, [search])
   const loadQueue = useCallback(async () => {
-    if (!supabase || !session) return
-    setLoading(true)
-    const { data, error: rpcError } = await fetchReviewQueue(filter, debouncedSearch, page)
-    if (rpcError) {
-      setApiReady(false)
-      setApiMessage(
-        'Review-API-et er ikke klart. Ingen direkte tilgang til private tabeller blir forsøkt. ' + rpcError.message,
-      )
-      setItems([])
-    } else {
-      setApiReady(true)
-      setApiMessage('')
-      const rows = (data ?? []) as ReviewItem[]
-      setItems(rows)
-      setHasMore(rows[0]?.has_more ?? rows.length === QUEUE_PAGE_SIZE)
+    if (!isSupabaseConfigured || !session) {
+      return
     }
-    setLoading(false)
+    setLoading(true)
+    try {
+      const { data, error: rpcError } = await fetchReviewQueue(filter, debouncedSearch, page)
+      if (rpcError) {
+        setApiReady(false)
+        setApiMessage(
+          'Review-API-et er ikke klart. Ingen direkte tilgang til private tabeller blir forsøkt. ' + rpcError.message,
+        )
+        setItems([])
+      } else {
+        setApiReady(true)
+        setApiMessage('')
+        const rows = (data ?? []) as ReviewItem[]
+        setItems(rows)
+        setHasMore(rows[0]?.has_more ?? rows.length === QUEUE_PAGE_SIZE)
+      }
+    } catch {
+      setApiReady(false)
+      setApiMessage('Kunne ikke hente gjennomgangskøen. Kontroller tilkoblingen og prøv igjen.')
+      setItems([])
+    } finally {
+      setLoading(false)
+    }
   }, [filter, debouncedSearch, page, session])
 
   useEffect(() => {
     void loadQueue()
   }, [loadQueue])
   useEffect(() => {
-    if (!supabase || !session) return
-    void fetchDashboardOverview().then(({ overview: data, error: rpcError }) => {
-      if (rpcError) {
+    if (!isSupabaseConfigured || !session) {
+      return
+    }
+    void fetchDashboardOverview()
+      .then(({ overview: data, error: rpcError }) => {
+        if (rpcError) {
+          setOverview(null)
+          setOverviewMessage(
+            'Oversikts-API-et er ikke aktivert ennå. Bakgrunnsdata vises når dashboard_overview er på plass.',
+          )
+        } else {
+          setOverview(data)
+          setOverviewMessage('')
+        }
+      })
+      .catch(() => {
         setOverview(null)
-        setOverviewMessage(
-          'Oversikts-API-et er ikke aktivert ennå. Bakgrunnsdata vises når dashboard_overview er på plass.',
-        )
-      } else {
-        setOverview(data)
-        setOverviewMessage('')
-      }
-    })
+        setOverviewMessage('Kunne ikke hente oversikten. Kontroller tilkoblingen og prøv igjen.')
+      })
   }, [session])
 
   async function signIn(event: FormEvent) {
     event.preventDefault()
-    if (!supabase) return
+    if (!isSupabaseConfigured) {
+      return
+    }
     setError('')
-    const { error: authError } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
-    })
-    if (authError) setError(authError.message)
-    else setSent(true)
+    const { error: authError } = await requestSignInLink(email, window.location.origin)
+    if (authError) {
+      setError(authError.message)
+    } else {
+      setSent(true)
+    }
   }
 
   async function signInWithProvider(provider: 'google' | 'github') {
-    if (!supabase) return
+    if (!isSupabaseConfigured) {
+      return
+    }
     setError('')
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: window.location.origin },
-    })
-    if (authError) setError(authError.message)
+    const { error: authError } = await authenticateWithProvider(provider, window.location.origin)
+    if (authError) {
+      setError(authError.message)
+    }
   }
 
   async function decide(decision: ReviewStatus) {
-    if (!supabase || !selected) return
+    if (!isSupabaseConfigured || !selected) {
+      return
+    }
     setError('')
     const { error: rpcError } = await decideReview(selected.inbox_id, decision, kind, note.trim())
     if (rpcError) {
@@ -229,7 +274,7 @@ export default function App() {
     await loadQueue()
   }
 
-  if (!isSupabaseConfigured)
+  if (!isSupabaseConfigured) {
     return (
       <main className="grid min-h-screen place-items-center p-5">
         <Card className="w-full max-w-md">
@@ -246,13 +291,15 @@ export default function App() {
         </Card>
       </main>
     )
-  if (checking)
+  }
+  if (checking) {
     return (
       <main className="grid min-h-screen place-items-center">
         <Spinner />
       </main>
     )
-  if (!session)
+  }
+  if (!session) {
     return (
       <main className="grid min-h-screen place-items-center p-5">
         <Card className="w-full max-w-md">
@@ -338,6 +385,7 @@ export default function App() {
         </Card>
       </main>
     )
+  }
 
   return (
     <div className="app-shell">
@@ -371,7 +419,7 @@ export default function App() {
         <div className="mt-auto hidden md:block">
           <Separator className="mb-4" />
           <span className="mb-2 block break-all px-1 text-xs text-muted-foreground">{session.user.email}</span>
-          <Button variant="ghost" size="sm" onClick={() => void supabase?.auth.signOut()}>
+          <Button variant="ghost" size="sm" onClick={() => void signOut()}>
             <LogOut aria-hidden="true" className="size-4" /> Logg ut
           </Button>
         </div>
@@ -526,7 +574,7 @@ export default function App() {
                           <span className="text-xs text-muted-foreground">
                             {item.classification || 'Uklassifisert'}
                           </span>
-                          {item.confidence != null && (
+                          {typeof item.confidence === 'number' && (
                             <span className="text-xs text-muted-foreground">
                               {Math.round(item.confidence * 100)} % sikkerhet
                             </span>
@@ -554,9 +602,11 @@ export default function App() {
       </main>
 
       <Dialog
-        open={selected != null}
+        open={selected !== null}
         onOpenChange={(open) => {
-          if (!open) setSelected(null)
+          if (!open) {
+            setSelected(null)
+          }
         }}
       >
         {selected && (
@@ -578,7 +628,9 @@ export default function App() {
                 label="Klassifisering"
                 value={
                   (selected.classification || 'Uklassifisert') +
-                  (selected.confidence == null ? '' : ' (' + Math.round(selected.confidence * 100) + ' % sikkerhet)')
+                  (typeof selected.confidence !== 'number'
+                    ? ''
+                    : ' (' + Math.round(selected.confidence * 100) + ' % sikkerhet)')
                 }
                 note={selected.rationale}
               />
