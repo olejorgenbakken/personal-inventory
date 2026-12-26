@@ -624,7 +624,7 @@ export default function App() {
                 label="Klassifisering"
                 value={
                   (selected.classification || 'Uklassifisert') +
-                  selected.confidence === null || selected.confidence === undefined
+                  selected.confidence === null
                     ? ''
                     : ` (${Math.round(selected.confidence * 100)} % sikkerhet)`
                 }
