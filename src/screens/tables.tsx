@@ -123,7 +123,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
         else setTables((data ?? []) as InventoryTable[])
       })
       .catch(() => {
-        if (active) setTableMessage('Kunne ikke hente tabeller. Kontroller tilkoblingen og prøv igjen.')
+        if (active) {
+          setTableMessage('Kunne ikke hente tabeller. Kontroller tilkoblingen og prøv igjen.')
+        }
       })
       .finally(() => {
         if (active) setLoadingTables(false)
@@ -165,8 +167,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
     () =>
       tables.filter(
         (t) =>
-          (tableConfig[t.table_name]?.label ?? t.table_name).toLowerCase().includes(query.toLowerCase()) ||
-          t.table_name.includes(query.toLowerCase()),
+          (tableConfig[t.table_name]?.label ?? t.table_name)
+            .toLowerCase()
+            .includes(query.toLowerCase()) || t.table_name.includes(query.toLowerCase()),
       ),
     [tables, query],
   )
@@ -295,20 +298,22 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
       ) : (
         <ul className="mt-2 divide-y">
           {visible.map((t) => (
-          <li key={t.table_name}>
-            <button
-              type="button"
-              className="flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left"
-              onClick={() => {
-                setSelected(t.table_name)
-                setPage(0)
-                setRowQuery('')
-              }}
-            >
-              <span className="font-medium">{tableConfig[t.table_name]?.label ?? t.table_name}</span>
-              <span className="text-sm tabular-nums text-muted-foreground">{t.row_count.toLocaleString('nb-NO')}</span>
-            </button>
-          </li>
+            <li key={t.table_name}>
+              <button
+                type="button"
+                className="flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left"
+                onClick={() => {
+                  setSelected(t.table_name)
+                  setPage(0)
+                  setRowQuery('')
+                }}
+              >
+                <span className="font-medium">{tableConfig[t.table_name]?.label ?? t.table_name}</span>
+                <span className="text-sm tabular-nums text-muted-foreground">
+                  {t.row_count.toLocaleString('nb-NO')}
+                </span>
+              </button>
+            </li>
           ))}
         </ul>
       )}
