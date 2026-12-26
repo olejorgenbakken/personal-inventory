@@ -331,7 +331,11 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
       ) : tableMessage ? (
         <div className="mt-4 flex flex-wrap items-center gap-3" role="alert">
           <p>{tableMessage}</p>
-          <Button variant="outline" className="min-h-11" onClick={() => setRetryToken((value) => value + 1)}>
+          <Button
+            variant="outline"
+            className="min-h-11"
+            onClick={() => setRetryToken((value) => value + 1)}
+          >
             Prøv igjen
           </Button>
         </div>
