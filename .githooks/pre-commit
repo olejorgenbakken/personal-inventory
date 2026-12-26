@@ -6,4 +6,8 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   exit 1
 fi
 
+echo "==> Scanning staged changes for secrets"
 gitleaks git --pre-commit --staged
+
+echo "==> Running the same static quality gates as CI"
+npm run check
