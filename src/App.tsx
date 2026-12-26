@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import type { Session } from '@supabase/supabase-js'
 import {
   AlertCircle,
   Check,
@@ -15,9 +14,20 @@ import {
   Table2,
   X,
 } from 'lucide-react'
-import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from './types'
-import { QUEUE_PAGE_SIZE, decideReview, fetchDashboardOverview, fetchReviewQueue } from './lib/api'
+import {
+  QUEUE_PAGE_SIZE,
+  decideReview,
+  fetchDashboardOverview,
+  fetchReviewQueue,
+  getAuthSession,
+  isSupabaseConfigured,
+  requestSignInLink,
+  signInWithProvider as authenticateWithProvider,
+  signOut,
+  subscribeToAuthState,
+  type AuthSession,
+} from './lib/api'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -73,7 +83,7 @@ function Spinner() {
 }
 
 export default function App() {
-  const [session, setSession] = useState<Session | null>(null)
+  const [session, setSession] = useState<AuthSession | null>(null)
   const [checking, setChecking] = useState(true)
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
@@ -145,12 +155,11 @@ export default function App() {
   const [overviewMessage, setOverviewMessage] = useState('')
 
   useEffect(() => {
-    if (!supabase) {
+    if (!isSupabaseConfigured) {
       setChecking(false)
       return
     }
-    void supabase.auth
-      .getSession()
+    void getAuthSession()
       .then(({ data }) => {
         setSession(data.session)
       })
@@ -160,7 +169,7 @@ export default function App() {
       .finally(() => {
         setChecking(false)
       })
-    const { data } = supabase.auth.onAuthStateChange((_event, value) => setSession(value))
+    const { data } = subscribeToAuthState(setSession)
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -172,7 +181,7 @@ export default function App() {
     return () => clearTimeout(t)
   }, [search])
   const loadQueue = useCallback(async () => {
-    if (!supabase || !session) {
+    if (!isSupabaseConfigured || !session) {
       return
     }
     setLoading(true)
@@ -227,14 +236,11 @@ export default function App() {
 
   async function signIn(event: FormEvent) {
     event.preventDefault()
-    if (!supabase) {
+    if (!isSupabaseConfigured) {
       return
     }
     setError('')
-    const { error: authError } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
-    })
+    const { error: authError } = await requestSignInLink(email, window.location.origin)
     if (authError) {
       setError(authError.message)
     } else {
@@ -243,21 +249,18 @@ export default function App() {
   }
 
   async function signInWithProvider(provider: 'google' | 'github') {
-    if (!supabase) {
+    if (!isSupabaseConfigured) {
       return
     }
     setError('')
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: window.location.origin },
-    })
+    const { error: authError } = await authenticateWithProvider(provider, window.location.origin)
     if (authError) {
       setError(authError.message)
     }
   }
 
   async function decide(decision: ReviewStatus) {
-    if (!supabase || !selected) {
+    if (!isSupabaseConfigured || !selected) {
       return
     }
     setError('')
@@ -416,7 +419,7 @@ export default function App() {
         <div className="mt-auto hidden md:block">
           <Separator className="mb-4" />
           <span className="mb-2 block break-all px-1 text-xs text-muted-foreground">{session.user.email}</span>
-          <Button variant="ghost" size="sm" onClick={() => void supabase?.auth.signOut()}>
+          <Button variant="ghost" size="sm" onClick={() => void signOut()}>
             <LogOut aria-hidden="true" className="size-4" /> Logg ut
           </Button>
         </div>
