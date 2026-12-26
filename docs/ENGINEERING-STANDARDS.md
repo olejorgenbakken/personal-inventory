@@ -11,6 +11,8 @@ These standards are enforced where practical by CI and otherwise form the review
 - CI uses least-privilege permissions, concurrency cancellation and immutable or reviewed third-party actions where feasible.
 
 ## React and TypeScript
+- ESLint enforces React hook ordering and exhaustive dependencies as errors.
+- Type-aware ESLint checks reject floating promises and unnecessary type assertions; TypeScript source also rejects explicit `any`, non-null assertions and non-type imports used only as types.
 - Keep components pure and render predictable. Avoid effects for derived state; derive values during render or memoize only when measurement justifies it.
 - Keep hooks unconditional and dependency arrays accurate.
 - Define explicit types for API boundaries and user-controlled input. Parse/validate unknown data before use.
