@@ -12,9 +12,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run check:ui && npm run check:agents && npm run format:check && npm run typecheck && npm run build",
+    "check": "npm run lint && npm run check:ui && npm run check:agents && npm run check:ai-source && npm run format:check && npm run typecheck && npm run build",
     "check:ui": "node scripts/check-ui-conventions.mjs && node scripts/check-deterministic.mjs",
-    "check:agents": "node scripts/check-agent-config.mjs"
+    "check:agents": "node scripts/check-agent-config.mjs",
+    "check:ai-source": "node scripts/check-ai-source-policy.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
