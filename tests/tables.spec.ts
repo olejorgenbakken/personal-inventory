@@ -29,8 +29,14 @@ test('tables overview lists tables and opens rows with a loading state', async (
       ],
     }),
   )
+  let rowRequests = 0
   await page.route('**/rest/v1/rpc/table_rows**', async (r) => {
+    rowRequests += 1
     await new Promise((resolve) => setTimeout(resolve, 100))
+    if (rowRequests === 2) {
+      await r.fulfill({ status: 500, json: { message: 'Temporary database error' } })
+      return
+    }
     await r.fulfill({
       json: [
         { service: 'GitHub', username: 'olejorgenbakken', status: 'active', image_url: 'https://example.com/gh.png' },
@@ -43,4 +49,10 @@ test('tables overview lists tables and opens rows with a loading state', async (
   await page.getByRole('button', { name: /Kontoer/ }).click()
   await expect(page.getByRole('status', { name: 'Laster innhold' })).toBeVisible()
   await expect(page.getByText('GitHub')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Oppdater tabeller' }).click()
+  await expect(page.getByRole('alert')).toContainText('Kunne ikke hente innhold')
+  await page.getByRole('button', { name: 'Prøv igjen' }).click()
+  await expect(page.getByText('GitHub')).toBeVisible()
+  expect(rowRequests).toBe(3)
 })
