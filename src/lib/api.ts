@@ -1,10 +1,39 @@
-import { supabase } from './supabase'
+import type { Session } from '@supabase/supabase-js'
+import { isSupabaseConfigured, supabase } from './supabase'
 import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from '../types'
 
 // Thin RPC client only. All aggregation, classification, filtering, search,
 // sorting and pagination happen in Supabase (see docs/ARCHITECTURE.md).
 // The frontend passes user intent as parameters and renders what returns.
 export const QUEUE_PAGE_SIZE = 50
+export { isSupabaseConfigured }
+export type AuthSession = Session
+
+export function getAuthSession() {
+  return getSupabase().auth.getSession()
+}
+
+export function subscribeToAuthState(onSession: (session: Session | null) => void) {
+  return getSupabase().auth.onAuthStateChange((_event, session) => onSession(session))
+}
+
+export function requestSignInLink(email: string, redirectTo: string) {
+  return getSupabase().auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: redirectTo },
+  })
+}
+
+export function signInWithProvider(provider: 'google' | 'github', redirectTo: string) {
+  return getSupabase().auth.signInWithOAuth({
+    provider,
+    options: { redirectTo },
+  })
+}
+
+export function signOut() {
+  return getSupabase().auth.signOut()
+}
 
 function getSupabase() {
   if (!supabase) {
