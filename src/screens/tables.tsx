@@ -159,7 +159,7 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
       active = false
       clearTimeout(t)
     }
-  }, [selected, page, rowQuery, retryToken])
+  }, [selected, page, rowQuery, refreshToken, retryToken])
 
   const visible = useMemo(
     () =>
@@ -196,7 +196,7 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
         {loadingRows ? (
           <div role="status" aria-label="Laster innhold" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} aria-hidden="true" className="min-h-36 animate-pulse rounded-lg bg-muted" />
+              <div key={i} aria-hidden="true" className="min-h-36 rounded-lg bg-muted" />
             ))}
           </div>
         ) : rowMessage ? (
