@@ -1,4 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
+import process from 'node:process'
 import { extname, dirname, resolve, relative, sep } from 'node:path'
 import ts from 'typescript'
 
