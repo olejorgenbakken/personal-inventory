@@ -89,6 +89,7 @@ export default function App() {
   const [debouncedSearch, setDebouncedSearch] = useState(initialParams.get('q') ?? '')
   const [page, setPage] = useState(Math.max(0, Number(initialParams.get('side') ?? 1) - 1 || 0))
   const [loading, setLoading] = useState(false)
+  const [tablesRefresh, setTablesRefresh] = useState(0)
   const [apiReady, setApiReady] = useState(false)
   const [apiMessage, setApiMessage] = useState('')
   const [selected, setSelected] = useState<ReviewItem | null>(null)
@@ -386,10 +387,10 @@ export default function App() {
           <Button
             variant="outline"
             size="icon"
-            aria-label="Oppdater køen"
-            title="Oppdater køen"
-            onClick={() => void loadQueue()}
-            disabled={loading}
+            aria-label={view === 'tables' ? 'Oppdater tabeller' : 'Oppdater køen'}
+            title={view === 'tables' ? 'Oppdater tabeller' : 'Oppdater køen'}
+            onClick={() => (view === 'tables' ? setTablesRefresh((value) => value + 1) : void loadQueue())}
+            disabled={view === 'tables' ? false : loading}
           >
             <RefreshCw aria-hidden="true" className={cn('size-4', loading && 'animate-spin')} />
           </Button>
@@ -397,7 +398,7 @@ export default function App() {
 
         {view === 'tables' ? (
           <div className="mt-6">
-            <TablesScreen />
+            <TablesScreen refreshToken={tablesRefresh} />
           </div>
         ) : view === 'dashboard' ? (
           <Dashboard

@@ -96,7 +96,7 @@ function EntityCard({ table, row, onOpen }: { table: string; row: Row; onOpen: (
   )
 }
 
-export function TablesScreen() {
+export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
   const [tables, setTables] = useState<InventoryTable[]>([])
   const [query, setQuery] = useState('')
   const [rowQuery, setRowQuery] = useState('')
@@ -105,32 +105,65 @@ export function TablesScreen() {
   )
   const [rows, setRows] = useState<Row[]>([])
   const [page, setPage] = useState(0)
-  const [message, setMessage] = useState('')
+  const [tableMessage, setTableMessage] = useState('')
+  const [rowMessage, setRowMessage] = useState('')
+  const [loadingTables, setLoadingTables] = useState(true)
+  const [loadingRows, setLoadingRows] = useState(false)
+  const [retryToken, setRetryToken] = useState(0)
   const [detail, setDetail] = useState<Row | null>(null)
 
   useEffect(() => {
-    void fetchInventoryTables().then(({ data, error }) => {
-      if (error) setMessage('Kunne ikke hente tabeller.')
-      else setTables((data ?? []) as InventoryTable[])
-    })
-  }, [])
+    let active = true
+    setLoadingTables(true)
+    setTableMessage('')
+    void fetchInventoryTables()
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) setTableMessage('Kunne ikke hente tabeller. Prøv å oppdatere.')
+        else setTables((data ?? []) as InventoryTable[])
+      })
+      .catch(() => {
+        if (active) {
+          setTableMessage('Kunne ikke hente tabeller. Kontroller tilkoblingen og prøv igjen.')
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingTables(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [refreshToken, retryToken])
 
   useEffect(() => {
     if (!selected) return
     const url = new URL(window.location.href)
     url.searchParams.set('tabell', selected)
     window.history.replaceState(null, '', url)
+    let active = true
+    setLoadingRows(true)
+    setRowMessage('')
     const t = setTimeout(() => {
-      void fetchTableRows(selected, page, rowQuery).then(({ data, error }) => {
-        if (error) setMessage('Kunne ikke hente innhold.')
-        else {
-          setRows((data ?? []) as Row[])
-          setMessage('')
-        }
-      })
+      void fetchTableRows(selected, page, rowQuery)
+        .then(({ data, error }) => {
+          if (!active) return
+          if (error) setRowMessage('Kunne ikke hente innhold. Prøv igjen.')
+          else setRows((data ?? []) as Row[])
+        })
+        .catch(() => {
+          if (active) {
+            setRowMessage('Kunne ikke hente innhold. Kontroller tilkoblingen og prøv igjen.')
+          }
+        })
+        .finally(() => {
+          if (active) setLoadingRows(false)
+        })
     }, 250)
-    return () => clearTimeout(t)
-  }, [selected, page, rowQuery])
+    return () => {
+      active = false
+      clearTimeout(t)
+    }
+  }, [selected, page, rowQuery, refreshToken, retryToken])
 
   const visible = useMemo(
     () =>
@@ -164,17 +197,32 @@ export function TablesScreen() {
             }}
           />
         </div>
-        {message ? (
-          <p role="status" className="mt-3">
-            {message}
-          </p>
-        ) : null}
-        {rows.length === 0 && !message ? <p className="py-6 text-muted-foreground">Ingen treff.</p> : null}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {rows.map((row, i) => (
-            <EntityCard key={String(row.id ?? i)} table={selected} row={row} onOpen={() => setDetail(row)} />
-          ))}
-        </div>
+        {loadingRows ? (
+          <div
+            role="status"
+            aria-label="Laster innhold"
+            className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+          >
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} aria-hidden="true" className="min-h-36 rounded-lg bg-muted" />
+            ))}
+          </div>
+        ) : rowMessage ? (
+          <div className="mt-4 flex flex-wrap items-center gap-3" role="alert">
+            <p>{rowMessage}</p>
+            <Button variant="outline" className="min-h-11" onClick={() => setRetryToken((value) => value + 1)}>
+              Prøv igjen
+            </Button>
+          </div>
+        ) : rows.length === 0 ? (
+          <p className="py-6 text-muted-foreground">Ingen treff.</p>
+        ) : (
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {rows.map((row, i) => (
+              <EntityCard key={String(row.id ?? i)} table={selected} row={row} onOpen={() => setDetail(row)} />
+            ))}
+          </div>
+        )}
         <nav aria-label="Sider" className="mt-4 flex justify-between">
           <Button variant="outline" className="min-h-11" disabled={page === 0} onClick={() => setPage(page - 1)}>
             Forrige
@@ -237,29 +285,39 @@ export function TablesScreen() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
-      {message ? (
-        <p role="status" className="mt-3">
-          {message}
+      {loadingTables ? (
+        <p role="status" className="mt-4 text-muted-foreground">
+          Laster tabeller …
         </p>
-      ) : null}
-      <ul className="mt-2 divide-y">
-        {visible.map((t) => (
-          <li key={t.table_name}>
-            <button
-              type="button"
-              className="flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left"
-              onClick={() => {
-                setSelected(t.table_name)
-                setPage(0)
-                setRowQuery('')
-              }}
-            >
-              <span className="font-medium">{tableConfig[t.table_name]?.label ?? t.table_name}</span>
-              <span className="text-sm tabular-nums text-muted-foreground">{t.row_count.toLocaleString('nb-NO')}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      ) : tableMessage ? (
+        <div className="mt-4 flex flex-wrap items-center gap-3" role="alert">
+          <p>{tableMessage}</p>
+          <Button variant="outline" className="min-h-11" onClick={() => setRetryToken((value) => value + 1)}>
+            Prøv igjen
+          </Button>
+        </div>
+      ) : (
+        <ul className="mt-2 divide-y">
+          {visible.map((t) => (
+            <li key={t.table_name}>
+              <button
+                type="button"
+                className="flex min-h-11 w-full items-center justify-between gap-3 py-3 text-left"
+                onClick={() => {
+                  setSelected(t.table_name)
+                  setPage(0)
+                  setRowQuery('')
+                }}
+              >
+                <span className="font-medium">{tableConfig[t.table_name]?.label ?? t.table_name}</span>
+                <span className="text-sm tabular-nums text-muted-foreground">
+                  {t.row_count.toLocaleString('nb-NO')}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
