@@ -103,3 +103,12 @@ These standards are enforced where practical by CI and otherwise form the review
 - The pre-commit hook runs Gitleaks against staged content and the complete `npm run check` suite (lint, deterministic guards, Prettier, TypeScript and production build).
 - The pre-push hook runs the complete Playwright desktop/mobile/accessibility suite. If outgoing commits change `supabase/`, it also runs the local Supabase pgTAP suite.
 - These hooks mirror CI's main quality gates and prevent avoidable formatting or browser-test failures from being discovered only after pushing. CI remains authoritative and hooks can be bypassed locally.
+
+
+## Deterministic AI source policy
+
+- `npm run check:ai-source` runs in the standard `npm run check` pipeline.
+- Application source may not disable ESLint inline, use `@ts-ignore`/`@ts-nocheck`, leave unexplained `@ts-expect-error`, log debug information, execute dynamic code or inject raw HTML.
+- UI components in `src/screens/` and `src/components/` must use the typed data/API layer rather than direct `fetch()` calls.
+- Exceptions must be implemented as narrow, reviewed ESLint configuration with a documented rationale; inline suppression comments are not an exception mechanism.
+- These checks are deliberately syntactic. They do not prove semantic correctness or replace review and tests.
