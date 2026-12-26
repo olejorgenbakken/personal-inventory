@@ -29,10 +29,6 @@ jobs:
         run: npm ci
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
-      - name: Capture canonical Prettier formatting for guardrail files
-        run: |
-          npx prettier --write scripts/check-ai-source-policy.mjs src/App.tsx
-          git diff -- scripts/check-ai-source-policy.mjs src/App.tsx
       - name: Run lint, format, type and build checks
         run: npm run check
 
