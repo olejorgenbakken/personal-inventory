@@ -26,7 +26,7 @@ export async function fetchDashboardOverview() {
   return { overview: (Array.isArray(data) ? data[0] : data) as DashboardOverview | null, error }
 }
 export async function decideReview(inboxId: string, decision: ReviewStatus, kind: ApprovedType, note: string) {
-  return supabase!.rpc('decide_gmail_review', {
+  return getSupabase().rpc('decide_gmail_review', {
     p_inbox_id: inboxId,
     p_decision: decision,
     p_approved_type: decision === 'approved' ? kind : null,
@@ -35,8 +35,8 @@ export async function decideReview(inboxId: string, decision: ReviewStatus, kind
 }
 export type { ReviewItem }
 export async function fetchInventoryTables() {
-  return supabase!.rpc('inventory_tables')
+  return getSupabase().rpc('inventory_tables')
 }
 export async function fetchTableRows(table: string, page: number, search = '') {
-  return supabase!.rpc('table_rows', { p_table: table, p_limit: 50, p_offset: page * 50, p_search: search || null })
+  return getSupabase().rpc('table_rows', { p_table: table, p_limit: 50, p_offset: page * 50, p_search: search || null })
 }
