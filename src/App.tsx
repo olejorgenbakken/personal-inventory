@@ -624,9 +624,9 @@ export default function App() {
                 label="Klassifisering"
                 value={
                   (selected.classification || 'Uklassifisert') +
-                  selected.confidence === null
+                  (selected.confidence === null
                     ? ''
-                    : ` (${Math.round(selected.confidence * 100)} % sikkerhet)`
+                    : ` (${Math.round(selected.confidence * 100)} % sikkerhet)`)
                 }
                 note={selected.rationale}
               />
