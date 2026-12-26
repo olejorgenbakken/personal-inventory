@@ -124,7 +124,9 @@ export default function App() {
     setView(v)
   }
   useEffect(() => {
-    if (view !== 'exceptions') return
+    if (view !== 'exceptions') {
+      return
+    }
     const params = new URLSearchParams()
     if (filter !== 'pending') params.set('filter', filter)
     if (debouncedSearch) params.set('q', debouncedSearch)
@@ -140,10 +142,17 @@ export default function App() {
       setChecking(false)
       return
     }
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setChecking(false)
-    })
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        setSession(data.session)
+      })
+      .catch(() => {
+        setError('Kunne ikke kontrollere innloggingsstatus. Prøv å laste siden på nytt.')
+      })
+      .finally(() => {
+        setChecking(false)
+      })
     const { data } = supabase.auth.onAuthStateChange((_event, value) => setSession(value))
     return () => data.subscription.unsubscribe()
   }, [])
@@ -156,7 +165,9 @@ export default function App() {
     return () => clearTimeout(t)
   }, [search])
   const loadQueue = useCallback(async () => {
-    if (!supabase || !session) return
+    if (!supabase || !session) {
+      return
+    }
     setLoading(true)
     const { data, error: rpcError } = await fetchReviewQueue(filter, debouncedSearch, page)
     if (rpcError) {
@@ -195,7 +206,9 @@ export default function App() {
 
   async function signIn(event: FormEvent) {
     event.preventDefault()
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     setError('')
     const { error: authError } = await supabase.auth.signInWithOtp({
       email,
@@ -216,7 +229,9 @@ export default function App() {
   }
 
   async function decide(decision: ReviewStatus) {
-    if (!supabase || !selected) return
+    if (!supabase || !selected) {
+      return
+    }
     setError('')
     const { error: rpcError } = await decideReview(selected.inbox_id, decision, kind, note.trim())
     if (rpcError) {
@@ -228,7 +243,7 @@ export default function App() {
     await loadQueue()
   }
 
-  if (!isSupabaseConfigured)
+  if (!isSupabaseConfigured) {
     return (
       <main className="grid min-h-screen place-items-center p-5">
         <Card className="w-full max-w-md">
@@ -245,13 +260,15 @@ export default function App() {
         </Card>
       </main>
     )
-  if (checking)
+  }
+  if (checking) {
     return (
       <main className="grid min-h-screen place-items-center">
         <Spinner />
       </main>
     )
-  if (!session)
+  }
+  if (!session) {
     return (
       <main className="grid min-h-screen place-items-center p-5">
         <Card className="w-full max-w-md">
@@ -337,6 +354,7 @@ export default function App() {
         </Card>
       </main>
     )
+  }
 
   return (
     <div className="app-shell">
@@ -525,7 +543,7 @@ export default function App() {
                           <span className="text-xs text-muted-foreground">
                             {item.classification || 'Uklassifisert'}
                           </span>
-                          {item.confidence != null && (
+                          {item.confidence !== null && item.confidence !== undefined && (
                             <span className="text-xs text-muted-foreground">
                               {Math.round(item.confidence * 100)} % sikkerhet
                             </span>
@@ -553,7 +571,7 @@ export default function App() {
       </main>
 
       <Dialog
-        open={selected != null}
+        open={selected !== null}
         onOpenChange={(open) => {
           if (!open) setSelected(null)
         }}
@@ -577,7 +595,7 @@ export default function App() {
                 label="Klassifisering"
                 value={
                   (selected.classification || 'Uklassifisert') +
-                  (selected.confidence == null ? '' : ' (' + Math.round(selected.confidence * 100) + ' % sikkerhet)')
+                  ((selected.confidence === null || selected.confidence === undefined) ? '' : ' (' + Math.round(selected.confidence * 100) + ' % sikkerhet)')
                 }
                 note={selected.rationale}
               />
