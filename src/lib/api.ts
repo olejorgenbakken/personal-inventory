@@ -1,4 +1,7 @@
-import { isSupabaseConfigured, supabase, type AuthSession } from './supabase'
+import { isSupabaseConfigured, supabase } from './supabase'
+import type { AuthSession } from './supabase'
+
+export type { AuthSession } from './supabase'
 import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from '../types'
 
 // Thin RPC client only. All aggregation, classification, filtering, search,
