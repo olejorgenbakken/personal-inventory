@@ -6,6 +6,8 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   exit 1
 fi
 
-chmod +x .githooks/pre-commit
+chmod +x .githooks/pre-commit .githooks/pre-push
 git config core.hooksPath .githooks
-echo "Git hooks enabled. Staged commits will be scanned by Gitleaks."
+echo "Git hooks enabled:"
+echo "  pre-commit: Gitleaks + npm run check (lint, UI/agent guards, Prettier, types, build)"
+echo "  pre-push:   full Playwright suite; Supabase pgTAP when supabase/ changes"
