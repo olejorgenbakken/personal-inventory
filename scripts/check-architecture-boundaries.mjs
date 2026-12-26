@@ -9,11 +9,13 @@ const extensions = new Set(['.ts', '.tsx'])
 
 async function collect(directory) {
   const entries = await readdir(directory, { withFileTypes: true })
-  const nested = await Promise.all(entries.map(async (entry) => {
-    const path = resolve(directory, entry.name)
-    if (entry.isDirectory()) return collect(path)
-    return extensions.has(extname(path)) ? [path] : []
-  }))
+  const nested = await Promise.all(
+    entries.map(async (entry) => {
+      const path = resolve(directory, entry.name)
+      if (entry.isDirectory()) return collect(path)
+      return extensions.has(extname(path)) ? [path] : []
+    }),
+  )
   return nested.flat()
 }
 
