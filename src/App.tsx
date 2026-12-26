@@ -129,9 +129,15 @@ export default function App() {
       return
     }
     const params = new URLSearchParams()
-    if (filter !== 'pending') params.set('filter', filter)
-    if (debouncedSearch) params.set('q', debouncedSearch)
-    if (page > 0) params.set('side', String(page + 1))
+    if (filter !== 'pending') {
+      params.set('filter', filter)
+    }
+    if (debouncedSearch) {
+      params.set('q', debouncedSearch)
+    }
+    if (page > 0) {
+      params.set('side', String(page + 1))
+    }
     const query = params.toString()
     window.history.replaceState(null, '', query ? `/unntak?${query}` : '/unntak')
   }, [view, filter, debouncedSearch, page])
@@ -191,7 +197,9 @@ export default function App() {
     void loadQueue()
   }, [loadQueue])
   useEffect(() => {
-    if (!supabase || !session) return
+    if (!supabase || !session) {
+      return
+    }
     void fetchDashboardOverview().then(({ overview: data, error: rpcError }) => {
       if (rpcError) {
         setOverview(null)
@@ -223,7 +231,9 @@ export default function App() {
   }
 
   async function signInWithProvider(provider: 'google' | 'github') {
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     setError('')
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider,
