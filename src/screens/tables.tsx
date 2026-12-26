@@ -14,7 +14,9 @@ const HIDDEN =
 function pick(row: Row, fields?: string[]): string | null {
   for (const f of fields ?? []) {
     const v = row[f]
-    if (v != null && String(v).trim()) return String(v)
+    if (v !== null && v !== undefined && String(v).trim()) {
+      return String(v)
+    }
   }
   return null
 }
@@ -25,8 +27,12 @@ function heuristic(row: Row, names: string[]): string | null {
   )
 }
 function formatValue(key: string, value: unknown, row: Row): string {
-  if (value == null) return '–'
-  if (typeof value === 'boolean') return value ? 'Ja' : 'Nei'
+  if (value === null || value === undefined) {
+    return '–'
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'Ja' : 'Nei'
+  }
   if (key === 'price' || key === 'total' || key === 'remaining_amount') {
     const cur = String(row.currency ?? 'NOK')
     return `${Number(value).toLocaleString('nb-NO')} ${cur === 'NOK' ? 'kr' : cur}`
@@ -37,9 +43,13 @@ function formatValue(key: string, value: unknown, row: Row): string {
   }
   if (/_at$|_date$/.test(key)) {
     const d = new Date(String(value))
-    if (!Number.isNaN(d.getTime())) return d.toLocaleDateString('nb-NO')
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleDateString('nb-NO')
+    }
   }
-  if (Array.isArray(value)) return value.join(', ')
+  if (Array.isArray(value)) {
+    return value.join(', ')
+  }
   return String(value)
 }
 
@@ -58,7 +68,7 @@ function EntityCard({ table, row, onOpen }: { table: string; row: Row; onOpen: (
       .filter((k) => !HIDDEN.test(k))
       .slice(0, 3)
   )
-    .filter((f) => row[f] != null && String(row[f]).trim())
+    .filter((f) => row[f] !== null && row[f] !== undefined && String(row[f]).trim())
     .slice(0, 4)
   return (
     <button
@@ -110,20 +120,26 @@ export function TablesScreen() {
 
   useEffect(() => {
     void fetchInventoryTables().then(({ data, error }) => {
-      if (error) setMessage('Kunne ikke hente tabeller.')
-      else setTables((data ?? []) as InventoryTable[])
+      if (error) {
+        setMessage('Kunne ikke hente tabeller.')
+      } else {
+        setTables((data ?? []) as InventoryTable[])
+      }
     })
   }, [])
 
   useEffect(() => {
-    if (!selected) return
+    if (!selected) {
+      return
+    }
     const url = new URL(window.location.href)
     url.searchParams.set('tabell', selected)
     window.history.replaceState(null, '', url)
     const t = setTimeout(() => {
       void fetchTableRows(selected, page, rowQuery).then(({ data, error }) => {
-        if (error) setMessage('Kunne ikke hente innhold.')
-        else {
+        if (error) {
+          setMessage('Kunne ikke hente innhold.')
+        } else {
           setRows((data ?? []) as Row[])
           setMessage('')
         }
@@ -185,9 +201,11 @@ export function TablesScreen() {
           </Button>
         </nav>
         <Dialog
-          open={detail != null}
+          open={detail !== null}
           onOpenChange={(open) => {
-            if (!open) setDetail(null)
+            if (!open) {
+              setDetail(null)
+            }
           }}
         >
           <DialogContent>
@@ -201,7 +219,7 @@ export function TablesScreen() {
             {detail ? (
               <dl className="grid gap-2 text-sm">
                 {Object.entries(detail)
-                  .filter(([k, v]) => !HIDDEN.test(k) && v != null && String(v).trim())
+                  .filter(([k, v]) => !HIDDEN.test(k) && v !== null && v !== undefined && String(v).trim())
                   .map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4">
                       <dt className="text-muted-foreground">{fieldLabels[k] ?? k}</dt>
