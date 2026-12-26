@@ -1,5 +1,4 @@
-import type { Session } from '@supabase/supabase-js'
-import { isSupabaseConfigured, supabase } from './supabase'
+import { isSupabaseConfigured, supabase, type AuthSession } from './supabase'
 import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from '../types'
 
 // Thin RPC client only. All aggregation, classification, filtering, search,
@@ -7,13 +6,12 @@ import type { ApprovedType, DashboardOverview, ReviewItem, ReviewStatus } from '
 // The frontend passes user intent as parameters and renders what returns.
 export const QUEUE_PAGE_SIZE = 50
 export { isSupabaseConfigured }
-export type AuthSession = Session
 
 export function getAuthSession() {
   return getSupabase().auth.getSession()
 }
 
-export function subscribeToAuthState(onSession: (session: Session | null) => void) {
+export function subscribeToAuthState(onSession: (session: AuthSession | null) => void) {
   return getSupabase().auth.onAuthStateChange((_event, session) => onSession(session))
 }
 
