@@ -14,9 +14,7 @@ const HIDDEN =
 function pick(row: Row, fields?: string[]): string | null {
   for (const f of fields ?? []) {
     const v = row[f]
-    if (v !== null && v !== undefined && String(v).trim()) {
-      return String(v)
-    }
+    if (v != null && String(v).trim()) return String(v)
   }
   return null
 }
@@ -27,12 +25,8 @@ function heuristic(row: Row, names: string[]): string | null {
   )
 }
 function formatValue(key: string, value: unknown, row: Row): string {
-  if (value === null || value === undefined) {
-    return '–'
-  }
-  if (typeof value === 'boolean') {
-    return value ? 'Ja' : 'Nei'
-  }
+  if (value == null) return '–'
+  if (typeof value === 'boolean') return value ? 'Ja' : 'Nei'
   if (key === 'price' || key === 'total' || key === 'remaining_amount') {
     const cur = String(row.currency ?? 'NOK')
     return `${Number(value).toLocaleString('nb-NO')} ${cur === 'NOK' ? 'kr' : cur}`
@@ -43,13 +37,9 @@ function formatValue(key: string, value: unknown, row: Row): string {
   }
   if (/_at$|_date$/.test(key)) {
     const d = new Date(String(value))
-    if (!Number.isNaN(d.getTime())) {
-      return d.toLocaleDateString('nb-NO')
-    }
+    if (!Number.isNaN(d.getTime())) return d.toLocaleDateString('nb-NO')
   }
-  if (Array.isArray(value)) {
-    return value.join(', ')
-  }
+  if (Array.isArray(value)) return value.join(', ')
   return String(value)
 }
 
@@ -82,7 +72,7 @@ function EntityCard({
       .filter((k) => !HIDDEN.test(k))
       .slice(0, 3)
   )
-    .filter((f) => row[f] !== null && row[f] !== undefined && String(row[f]).trim())
+    .filter((f) => row[f] != null && String(row[f]).trim())
     .slice(0, 4)
   return (
     <button
@@ -142,15 +132,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
     setTableMessage('')
     void fetchInventoryTables()
       .then(({ data, error }) => {
-        if (!active) {
-          return
-        }
-        if (error) {
-          setTableMessage('Kunne ikke hente tabeller. Prøv å oppdatere.')
-        }
-        else {
-          setTables((data ?? []) as InventoryTable[])
-        }
+        if (!active) return
+        if (error) setTableMessage('Kunne ikke hente tabeller. Prøv å oppdatere.')
+        else setTables((data ?? []) as InventoryTable[])
       })
       .catch(() => {
         if (active) {
@@ -158,9 +142,7 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
         }
       })
       .finally(() => {
-        if (active) {
-          setLoadingTables(false)
-        }
+        if (active) setLoadingTables(false)
       })
     return () => {
       active = false
@@ -168,9 +150,7 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
   }, [refreshToken, retryToken])
 
   useEffect(() => {
-    if (!selected) {
-      return
-    }
+    if (!selected) return
     const url = new URL(window.location.href)
     url.searchParams.set('tabell', selected)
     window.history.replaceState(null, '', url)
@@ -180,15 +160,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
     const t = setTimeout(() => {
       void fetchTableRows(selected, page, rowQuery)
         .then(({ data, error }) => {
-          if (!active) {
-            return
-          }
-          if (error) {
-            setRowMessage('Kunne ikke hente innhold. Prøv igjen.')
-          }
-          else {
-            setRows((data ?? []) as Row[])
-          }
+          if (!active) return
+          if (error) setRowMessage('Kunne ikke hente innhold. Prøv igjen.')
+          else setRows((data ?? []) as Row[])
         })
         .catch(() => {
           if (active) {
@@ -196,9 +170,7 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
           }
         })
         .finally(() => {
-          if (active) {
-            setLoadingRows(false)
-          }
+          if (active) setLoadingRows(false)
         })
     }, 250)
     return () => {
@@ -295,11 +267,9 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
           </Button>
         </nav>
         <Dialog
-          open={detail !== null}
+          open={detail != null}
           onOpenChange={(open) => {
-            if (!open) {
-              setDetail(null)
-            }
+            if (!open) setDetail(null)
           }}
         >
           <DialogContent>
@@ -313,7 +283,7 @@ export function TablesScreen({ refreshToken = 0 }: { refreshToken?: number }) {
             {detail ? (
               <dl className="grid gap-2 text-sm">
                 {Object.entries(detail)
-                  .filter(([k, v]) => !HIDDEN.test(k) && v !== null && v !== undefined && String(v).trim())
+                  .filter(([k, v]) => !HIDDEN.test(k) && v != null && String(v).trim())
                   .map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4">
                       <dt className="text-muted-foreground">{fieldLabels[k] ?? k}</dt>
